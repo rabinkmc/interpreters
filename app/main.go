@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"io"
+	"log"
 	"os"
 )
 
@@ -24,15 +27,30 @@ func main() {
 	// TODO: Uncomment the code below to pass the first stage
 	//
 	filename := os.Args[2]
-	fileContents, err := os.ReadFile(filename)
+
+	file, err := os.Open(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
 		os.Exit(1)
 	}
+	defer file.Close()
 
-	if len(fileContents) > 0 {
-		panic("Scanner not implemented")
-	} else {
-		fmt.Println("EOF  null") // Placeholder, replace this line when implementing the scanner
+	reader := bufio.NewReader(file)
+
+	mapper := map[rune]string{
+		'(': "LEFT PAREN ( null",
+		')': "RIGHT PAREN ) null",
+	}
+
+	for {
+		r, _, err := reader.ReadRune()
+		if err == io.EOF {
+			fmt.Printf("EOF null\n")
+			break
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("%s\n", mapper[r])
 	}
 }
