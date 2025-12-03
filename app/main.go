@@ -45,7 +45,7 @@ func main() {
 	for {
 		r, _, err := reader.ReadRune()
 		if err == io.EOF {
-			fmt.Printf("EOF null\n")
+			fmt.Printf("EOF  null\n")
 			break
 		}
 		if err != nil {
