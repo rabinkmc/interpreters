@@ -38,8 +38,8 @@ func main() {
 	reader := bufio.NewReader(file)
 
 	mapper := map[rune]string{
-		'(': "LEFT PAREN ( null",
-		')': "RIGHT PAREN ) null",
+		'(': "LEFT_PAREN ( null",
+		')': "RIGHT_PAREN ) null",
 	}
 
 	for {
