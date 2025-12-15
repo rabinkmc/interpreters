@@ -92,6 +92,7 @@ func main() {
 			b.Reset()
 		}
 		if err == io.EOF {
+			fmt.Printf("EOF  null\n")
 			break
 		}
 		line_number++
