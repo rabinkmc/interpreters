@@ -13,7 +13,7 @@ type Token struct {
 	id  string // eg: LEFT PAREN
 }
 
-func NewToken(val byte) Token {
+func NewToken(val byte) (*Token, error) {
 	mapper := map[byte]string{
 		'(': "LEFT_PAREN",
 		')': "RIGHT_PAREN",
@@ -28,9 +28,9 @@ func NewToken(val byte) Token {
 		'*': "STAR",
 	}
 	if _, exists := mapper[val]; !exists {
-		log.Fatalf("Invalid token, %c, %#v", val, val)
+		return nil, fmt.Errorf("Unexpected character: %c", val)
 	}
-	return Token{val: val, id: mapper[val]}
+	return &Token{val: val, id: mapper[val]}, nil
 
 }
 
@@ -63,6 +63,7 @@ func main() {
 
 	reader := bufio.NewReader(file)
 	line := []Token{}
+	line_number := 0
 	for {
 		ch, err := reader.ReadByte()
 		if err == io.EOF {
@@ -73,10 +74,15 @@ func main() {
 			log.Fatal(err)
 		}
 		if ch == '\n' {
+			line_number++
 			continue
 		}
-		token := NewToken(ch)
-		line = append(line, token)
+		token, err := NewToken(ch)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
+			continue
+		}
+		line = append(line, *token)
 		fmt.Printf("%s %c null\n", token.id, token.val)
 	}
 }
