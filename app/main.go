@@ -19,6 +19,13 @@ func NewToken(val byte) Token {
 		')': "RIGHT_PAREN",
 		'{': "LEFT_BRACE",
 		'}': "RIGHT_BRACE",
+		',': "COMMA",
+		'.': "DOT",
+		'-': "MINUS",
+		'+': "PLUS",
+		';': "SEMICOLON",
+		'/': "SLASH",
+		'*': "STAR",
 	}
 	if _, exists := mapper[val]; !exists {
 		log.Fatalf("Invalid token, %c, %#v", val, val)
