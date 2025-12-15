@@ -6,29 +6,32 @@ import (
 	"io"
 	"log"
 	"os"
+	"strings"
 )
 
 type Token struct {
-	val byte   // literal value (
+	val string // literal value (
 	id  string // eg: LEFT PAREN
 }
 
-func NewToken(val byte) (*Token, error) {
-	mapper := map[byte]string{
-		'(': "LEFT_PAREN",
-		')': "RIGHT_PAREN",
-		'{': "LEFT_BRACE",
-		'}': "RIGHT_BRACE",
-		',': "COMMA",
-		'.': "DOT",
-		'-': "MINUS",
-		'+': "PLUS",
-		';': "SEMICOLON",
-		'/': "SLASH",
-		'*': "STAR",
+func NewToken(val string) (*Token, error) {
+	mapper := map[string]string{
+		"(":  "LEFT_PAREN",
+		")":  "RIGHT_PAREN",
+		"{":  "LEFT_BRACE",
+		"}":  "RIGHT_BRACE",
+		",":  "COMMA",
+		".":  "DOT",
+		"-":  "MINUS",
+		"+":  "PLUS",
+		";":  "SEMICOLON",
+		"/":  "SLASH",
+		"*":  "STAR",
+		"=":  "EQUAL",
+		"==": "EQUAL_EQUAL",
 	}
 	if _, exists := mapper[val]; !exists {
-		return nil, fmt.Errorf("Unexpected character: %c", val)
+		return nil, fmt.Errorf("Unexpected character: %s", val)
 	}
 	return &Token{val: val, id: mapper[val]}, nil
 
@@ -62,11 +65,11 @@ func main() {
 	defer file.Close()
 
 	reader := bufio.NewReader(file)
-	line := []Token{}
+	tokens := []Token{}
 	line_number := 1
 	rc := 0
 	for {
-		ch, err := reader.ReadByte()
+		line, err := reader.ReadString('\n')
 		if err == io.EOF {
 			fmt.Printf("EOF  null\n")
 			break
@@ -74,18 +77,31 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if ch == '\n' {
-			line_number++
-			continue
+		n := len(line)
+		for i := 0; i < n; i++ {
+			if line[i] == '\n' {
+				continue
+			}
+			var b strings.Builder
+			b.WriteByte(line[i])
+
+			if line[i] == '=' {
+				if i+1 < n && line[i+1] == '=' {
+					b.WriteByte(line[i+1])
+					i++
+				}
+			}
+			token, err := NewToken(b.String())
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
+				rc = 65
+				continue
+			}
+			tokens = append(tokens, *token)
+			fmt.Printf("%s %s null\n", token.id, token.val)
+			b.Reset()
 		}
-		token, err := NewToken(ch)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
-			rc = 65
-			continue
-		}
-		line = append(line, *token)
-		fmt.Printf("%s %c null\n", token.id, token.val)
+		line_number++
 	}
 	os.Exit(rc)
 }
