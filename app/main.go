@@ -112,7 +112,6 @@ func main() {
 					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
 					rc = 65
 				}
-				i++
 				b.Reset()
 				continue
 			}
