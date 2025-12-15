@@ -31,6 +31,10 @@ func NewToken(val string) (*Token, error) {
 		"==": "EQUAL_EQUAL",
 		"!":  "BANG",
 		"!=": "BANG_EQUAL",
+		"<":  "LESS",
+		">":  "GREATER",
+		"<=": "LESS_EQUAL",
+		">=": "GREATER_EQUAL",
 	}
 	if _, exists := mapper[val]; !exists {
 		return nil, fmt.Errorf("Unexpected character: %s", val)
@@ -77,13 +81,7 @@ func main() {
 			var b strings.Builder
 			b.WriteByte(line[i])
 
-			if line[i] == '=' {
-				if i+1 < n && line[i+1] == '=' {
-					b.WriteByte(line[i+1])
-					i++
-				}
-			}
-			if line[i] == '!' {
+			if line[i] == '=' || line[i] == '!' || line[i] == '<' || line[i] == '>' {
 				if i+1 < n && line[i+1] == '=' {
 					b.WriteByte(line[i+1])
 					i++
