@@ -25,6 +25,10 @@ func NewLexer() *Lexer {
 	return &Lexer{}
 }
 
+func isDigit(ch uint8) bool {
+	return ch >= '0' && ch <= '9'
+}
+
 func NewToken(val string) (*Token, error) {
 	mapper := map[string]string{
 		"(":  "LEFT_PAREN",
@@ -86,10 +90,12 @@ func main() {
 		}
 		n := len(line)
 		var b strings.Builder
-		for i := 0; i < n; i++ {
+		i := 0
+		for i < n {
 			b.Reset()
 			whitespace := line[i] == ' ' || line[i] == '\n' || line[i] == '\r' || line[i] == '\t'
 			if whitespace {
+				i++
 				continue
 			}
 			if line[i] == '/' {
@@ -113,6 +119,41 @@ func main() {
 					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
 					rc = 65
 				}
+				i++
+				continue
+			}
+			if isDigit(line[i]) {
+				for i < n && isDigit(line[i]) {
+					b.WriteByte(line[i])
+					i++
+				}
+				decimal_point := false
+				if line[i] == '.' {
+					decimal_point = true
+					b.WriteByte(line[i])
+					i++
+				}
+				if decimal_point {
+					if i == n || !isDigit(line[i]) {
+						rc = 65
+						fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
+						i++
+						continue
+					} else {
+						for i < n && isDigit(line[i]) {
+							b.WriteByte(line[i])
+							i++
+						}
+					}
+				} // val, err := strconv.ParseFloat(b.String(), 32)
+				// if err != nil {
+				// 	log.Fatal("Error parsing integer")
+				// }
+				val := b.String()
+				token := Token{id: "NUMBER", token: val, content: b.String()}
+				tokens = append(tokens, token)
+				fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+				i++
 				continue
 			}
 
