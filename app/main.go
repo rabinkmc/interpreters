@@ -10,8 +10,19 @@ import (
 )
 
 type Token struct {
-	val string
-	id  string
+	token   string
+	id      string
+	content string
+}
+
+type Lexer struct {
+	tokens        []Token
+	line_number   int
+	column_number int
+}
+
+func NewLexer() *Lexer {
+	return &Lexer{}
 }
 
 func NewToken(val string) (*Token, error) {
@@ -39,7 +50,7 @@ func NewToken(val string) (*Token, error) {
 	if _, exists := mapper[val]; !exists {
 		return nil, fmt.Errorf("Unexpected character: %s", val)
 	}
-	return &Token{val: val, id: mapper[val]}, nil
+	return &Token{token: val, id: mapper[val]}, nil
 }
 
 func main() {
@@ -74,6 +85,7 @@ func main() {
 			log.Fatal(err)
 		}
 		n := len(line)
+		var b strings.Builder
 		for i := 0; i < n; i++ {
 			whitespace := line[i] == ' ' || line[i] == '\n' || line[i] == '\r' || line[i] == '\t'
 			if whitespace {
@@ -84,15 +96,30 @@ func main() {
 					break
 				}
 			}
-			var b strings.Builder
-			b.WriteByte(line[i])
 
+			if line[i] == '"' {
+				i++
+				for i < n && line[i] != '"' {
+					b.WriteByte(line[i])
+					i++
+				}
+				i++
+				val := b.String()
+				token := Token{id: "String", token: fmt.Sprintf(`"%s"`, val), content: val}
+				tokens = append(tokens, token)
+				fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+				b.Reset()
+				continue
+			}
+
+			b.WriteByte(line[i])
 			if line[i] == '=' || line[i] == '!' || line[i] == '<' || line[i] == '>' {
 				if i+1 < n && line[i+1] == '=' {
 					b.WriteByte(line[i+1])
 					i++
 				}
 			}
+
 			token, err := NewToken(b.String())
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
@@ -100,7 +127,12 @@ func main() {
 				continue
 			}
 			tokens = append(tokens, *token)
-			fmt.Printf("%s %s null\n", token.id, token.val)
+			content := token.content
+			if token.content == "" {
+				content = "null"
+
+			}
+			fmt.Printf("%s %s %s\n", token.id, token.token, content)
 			b.Reset()
 		}
 		if err == io.EOF {
