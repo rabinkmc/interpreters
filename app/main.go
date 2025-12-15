@@ -105,7 +105,7 @@ func main() {
 				}
 				i++
 				val := b.String()
-				token := Token{id: "String", token: fmt.Sprintf(`"%s"`, val), content: val}
+				token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
 				tokens = append(tokens, token)
 				fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 				b.Reset()
