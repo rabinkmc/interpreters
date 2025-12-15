@@ -70,6 +70,6 @@ func main() {
 		}
 		token := NewToken(ch)
 		line = append(line, token)
-		fmt.Printf("%#v %c null\n", token.id, token.val)
+		fmt.Printf("%s %c null\n", token.id, token.val)
 	}
 }
