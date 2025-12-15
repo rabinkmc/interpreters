@@ -29,6 +29,8 @@ func NewToken(val string) (*Token, error) {
 		"*":  "STAR",
 		"=":  "EQUAL",
 		"==": "EQUAL_EQUAL",
+		"!":  "BANG",
+		"!=": "BANG_EQUAL",
 	}
 	if _, exists := mapper[val]; !exists {
 		return nil, fmt.Errorf("Unexpected character: %s", val)
@@ -76,6 +78,12 @@ func main() {
 			b.WriteByte(line[i])
 
 			if line[i] == '=' {
+				if i+1 < n && line[i+1] == '=' {
+					b.WriteByte(line[i+1])
+					i++
+				}
+			}
+			if line[i] == '!' {
 				if i+1 < n && line[i+1] == '=' {
 					b.WriteByte(line[i+1])
 					i++
