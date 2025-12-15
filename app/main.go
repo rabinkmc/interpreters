@@ -78,6 +78,11 @@ func main() {
 			if line[i] == '\n' {
 				continue
 			}
+			if line[i] == '/' {
+				if i+1 < n && line[i+1] == '/' {
+					break
+				}
+			}
 			var b strings.Builder
 			b.WriteByte(line[i])
 
