@@ -8,6 +8,25 @@ import (
 	"os"
 )
 
+type Token struct {
+	val byte   // literal value (
+	id  string // eg: LEFT PAREN
+}
+
+func NewToken(val byte) Token {
+	mapper := map[byte]string{
+		'(': "LEFT_PAREN",
+		')': "RIGHT_PAREN",
+		'{': "LEFT_BRACE",
+		'}': "RIGHT_BRACE",
+	}
+	if _, exists := mapper[val]; !exists {
+		log.Fatalf("Invalid token, %c, %#v", val, val)
+	}
+	return Token{val: val, id: mapper[val]}
+
+}
+
 func main() {
 	// You can use print statements as follows for debugging, they'll be visible when running tests.
 	fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
@@ -36,14 +55,9 @@ func main() {
 	defer file.Close()
 
 	reader := bufio.NewReader(file)
-
-	mapper := map[rune]string{
-		'(': "LEFT_PAREN ( null",
-		')': "RIGHT_PAREN ) null",
-	}
-
+	line := []Token{}
 	for {
-		r, _, err := reader.ReadRune()
+		ch, err := reader.ReadByte()
 		if err == io.EOF {
 			fmt.Printf("EOF  null\n")
 			break
@@ -51,6 +65,11 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		fmt.Printf("%s\n", mapper[r])
+		if ch == '\n' {
+			continue
+		}
+		token := NewToken(ch)
+		line = append(line, token)
+		fmt.Printf("%#v %c null\n", token.id, token.val)
 	}
 }
