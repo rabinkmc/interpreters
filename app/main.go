@@ -75,13 +75,8 @@ func main() {
 		}
 		n := len(line)
 		for i := 0; i < n; i++ {
-			if line[i] == '\n' {
-				continue
-			}
-			if line[i] == '\r' {
-				continue
-			}
-			if line[i] == '\t' {
+			whitespace := line[i] == ' ' || line[i] == '\n' || line[i] == '\r' || line[i] == '\t'
+			if whitespace {
 				continue
 			}
 			if line[i] == '/' {
