@@ -34,13 +34,9 @@ func NewToken(val string) (*Token, error) {
 		return nil, fmt.Errorf("Unexpected character: %s", val)
 	}
 	return &Token{val: val, id: mapper[val]}, nil
-
 }
 
 func main() {
-	// You can use print statements as follows for debugging, they'll be visible when running tests.
-	fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
-
 	if len(os.Args) < 3 {
 		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize <filename>")
 		os.Exit(1)
@@ -53,8 +49,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// TODO: Uncomment the code below to pass the first stage
-	//
 	filename := os.Args[2]
 
 	file, err := os.Open(filename)
@@ -70,11 +64,7 @@ func main() {
 	rc := 0
 	for {
 		line, err := reader.ReadString('\n')
-		if err == io.EOF {
-			fmt.Printf("EOF  null\n")
-			break
-		}
-		if err != nil {
+		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
 		n := len(line)
@@ -100,6 +90,9 @@ func main() {
 			tokens = append(tokens, *token)
 			fmt.Printf("%s %s null\n", token.id, token.val)
 			b.Reset()
+		}
+		if err == io.EOF {
+			break
 		}
 		line_number++
 	}
