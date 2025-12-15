@@ -103,11 +103,16 @@ func main() {
 					b.WriteByte(line[i])
 					i++
 				}
+				if i < n && line[i] == '"' {
+					val := b.String()
+					token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
+					tokens = append(tokens, token)
+					fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+					rc = 65
+				} else {
+					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
+				}
 				i++
-				val := b.String()
-				token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
-				tokens = append(tokens, token)
-				fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 				b.Reset()
 				continue
 			}
