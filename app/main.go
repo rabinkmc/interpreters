@@ -87,6 +87,7 @@ func main() {
 		n := len(line)
 		var b strings.Builder
 		for i := 0; i < n; i++ {
+			b.Reset()
 			whitespace := line[i] == ' ' || line[i] == '\n' || line[i] == '\r' || line[i] == '\t'
 			if whitespace {
 				continue
@@ -112,7 +113,6 @@ func main() {
 					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
 					rc = 65
 				}
-				b.Reset()
 				continue
 			}
 
@@ -137,7 +137,6 @@ func main() {
 
 			}
 			fmt.Printf("%s %s %s\n", token.id, token.token, content)
-			b.Reset()
 		}
 		if err == io.EOF {
 			fmt.Printf("EOF  null\n")
