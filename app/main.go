@@ -10,8 +10,8 @@ import (
 )
 
 type Token struct {
-	val string // literal value (
-	id  string // eg: LEFT PAREN
+	val string
+	id  string
 }
 
 func NewToken(val string) (*Token, error) {
