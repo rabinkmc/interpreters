@@ -108,9 +108,9 @@ func main() {
 					token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
 					tokens = append(tokens, token)
 					fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
-					rc = 65
 				} else {
 					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
+					rc = 65
 				}
 				i++
 				b.Reset()
