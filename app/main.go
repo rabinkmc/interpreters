@@ -64,6 +64,7 @@ func main() {
 	reader := bufio.NewReader(file)
 	line := []Token{}
 	line_number := 0
+	rc := 0
 	for {
 		ch, err := reader.ReadByte()
 		if err == io.EOF {
@@ -80,9 +81,11 @@ func main() {
 		token, err := NewToken(ch)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
+			rc = 65
 			continue
 		}
 		line = append(line, *token)
 		fmt.Printf("%s %c null\n", token.id, token.val)
 	}
+	os.Exit(rc)
 }
