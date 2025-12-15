@@ -63,7 +63,7 @@ func main() {
 
 	reader := bufio.NewReader(file)
 	line := []Token{}
-	line_number := 0
+	line_number := 1
 	rc := 0
 	for {
 		ch, err := reader.ReadByte()
