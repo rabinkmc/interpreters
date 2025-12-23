@@ -16,45 +16,148 @@ type Token struct {
 }
 
 type Lexer struct {
-	tokens        []Token
-	line_number   int
-	column_number int
+	tokens []Token
+	r      int // line number
+	c      int // column number
+	reader *bufio.Reader
+	line   string
+	rc     int
 }
 
-func NewLexer() *Lexer {
-	return &Lexer{}
+func NewLexer(reader *bufio.Reader) *Lexer {
+	return &Lexer{reader: reader}
 }
 
-func isDigit(ch uint8) bool {
-	return ch >= '0' && ch <= '9'
-}
-
-func NewToken(val string) (*Token, error) {
-	mapper := map[string]string{
-		"(":  "LEFT_PAREN",
-		")":  "RIGHT_PAREN",
-		"{":  "LEFT_BRACE",
-		"}":  "RIGHT_BRACE",
-		",":  "COMMA",
-		".":  "DOT",
-		"-":  "MINUS",
-		"+":  "PLUS",
-		";":  "SEMICOLON",
-		"/":  "SLASH",
-		"*":  "STAR",
-		"=":  "EQUAL",
-		"==": "EQUAL_EQUAL",
-		"!":  "BANG",
-		"!=": "BANG_EQUAL",
-		"<":  "LESS",
-		">":  "GREATER",
-		"<=": "LESS_EQUAL",
-		">=": "GREATER_EQUAL",
+func (lexer *Lexer) HandleSingleToken(val byte) {
+	mapper := map[byte]string{
+		'(': "LEFT_PAREN",
+		')': "RIGHT_PAREN",
+		'{': "LEFT_BRACE",
+		'}': "RIGHT_BRACE",
+		',': "COMMA",
+		'.': "DOT",
+		'-': "MINUS",
+		'+': "PLUS",
+		';': "SEMICOLON",
+		'/': "SLASH",
+		'*': "STAR",
 	}
-	if _, exists := mapper[val]; !exists {
-		return nil, fmt.Errorf("Unexpected character: %s", val)
+	token := Token{token: string(val), id: mapper[val]}
+	lexer.tokens = append(lexer.tokens, token)
+
+	fmt.Printf("%s %s null\n", token.id, token.token)
+}
+func (lexer *Lexer) PeekMatch(next byte) bool {
+	line := lexer.line
+	i := lexer.c
+	return i+1 < len(line) && line[i+1] == next
+}
+
+func (lexer *Lexer) HandleEqualToken() {
+	if lexer.PeekMatch('=') {
+		lexer.c++
+		token := Token{token: "==", id: "EQUAL_EQUAL"}
+		fmt.Printf("%s %s null\n", token.id, token.token)
+		return
 	}
-	return &Token{token: val, id: mapper[val]}, nil
+	token := Token{token: "=", id: "EQUAL"}
+	fmt.Printf("%s %s null\n", token.id, token.token)
+}
+
+func (lexer *Lexer) HandleLessToken() {
+	if lexer.PeekMatch('=') {
+		lexer.c++
+		token := Token{token: "<=", id: "LESS_EQUAL"}
+		fmt.Printf("%s %s null\n", token.id, token.token)
+		return
+	}
+	token := Token{token: "<", id: "LESS"}
+	fmt.Printf("%s %s null\n", token.id, token.token)
+}
+
+func (lexer *Lexer) HandleGreaterToken() {
+	if lexer.PeekMatch('=') {
+		lexer.c++
+		token := Token{token: ">=", id: "GREATER_EQUAL"}
+		fmt.Printf("%s %s null\n", token.id, token.token)
+		return
+	}
+	token := Token{token: ">", id: "GREATER"}
+	fmt.Printf("%s %s null\n", token.id, token.token)
+}
+
+func (lexer *Lexer) HandleBangToken() {
+	if lexer.PeekMatch('=') {
+		lexer.c++
+		token := Token{token: "!=", id: "BANG_EQUAL"}
+		fmt.Printf("%s %s null\n", token.id, token.token)
+		return
+	}
+	token := Token{token: "!", id: "BANG"}
+	fmt.Printf("%s %s null\n", token.id, token.token)
+}
+
+func (lexer *Lexer) HandleQuoteToken() {
+	var b strings.Builder
+	line := lexer.line
+	n := len(line)
+	lexer.c++
+	for lexer.c < n && line[lexer.c] != '"' {
+		b.WriteByte(line[lexer.c])
+		lexer.c++
+	}
+	if lexer.c == n {
+		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.r)
+		lexer.rc = 65
+		return
+	}
+
+	val := b.String()
+	token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
+	lexer.tokens = append(lexer.tokens, token)
+	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+}
+
+func (lexer *Lexer) NewNumberToken(number string) {
+	token := Token{id: "Number", token: fmt.Sprintf(`"%s"`, number), content: number}
+	lexer.tokens = append(lexer.tokens, token)
+	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+}
+
+func (lexer *Lexer) HandleDigitToken() {
+	// case 1 there is no .
+	// case 2 there is a dot at the end
+	line := lexer.line
+	n := len(line)
+	var whole strings.Builder
+	whole.WriteByte(line[lexer.c])
+	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
+		lexer.c++
+		whole.WriteByte(line[lexer.c])
+	}
+	// no . only digits
+	if lexer.c+1 == n || line[lexer.c+1] != '.' {
+		// build a NumberToken
+		whole.WriteByte('.')
+		whole.WriteByte('0')
+		lexer.NewNumberToken(whole.String())
+		return
+	}
+	lexer.c++
+	// now the token is .
+	if lexer.c+1 < n && !IsDigit(line[lexer.c+1]) {
+		lexer.c--
+		whole.WriteByte('.')
+		whole.WriteByte('0')
+		lexer.NewNumberToken(whole.String())
+		return
+	}
+	whole.WriteByte(line[lexer.c]) // should be .
+	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
+		lexer.c++
+		whole.WriteByte(line[lexer.c])
+	}
+	lexer.NewNumberToken(whole.String())
 }
 
 func main() {
@@ -80,110 +183,44 @@ func main() {
 	defer file.Close()
 
 	reader := bufio.NewReader(file)
-	tokens := []Token{}
 	line_number := 1
-	rc := 0
+	lexer := NewLexer(reader)
 	for {
-		line, err := reader.ReadString('\n')
+		lexer.line, err = reader.ReadString('\n')
 		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
-		n := len(line)
-		var b strings.Builder
-		i := 0
-		for i < n {
-			b.Reset()
-			whitespace := line[i] == ' ' || line[i] == '\n' || line[i] == '\r' || line[i] == '\t'
-			if whitespace {
-				i++
-				continue
-			}
-			if line[i] == '/' {
-				if i+1 < n && line[i+1] == '/' {
-					break
-				}
-			}
-
-			if line[i] == '"' {
-				i++
-				for i < n && line[i] != '"' {
-					b.WriteByte(line[i])
-					i++
-				}
-				if i < n && line[i] == '"' {
-					val := b.String()
-					token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
-					tokens = append(tokens, token)
-					fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
-				} else {
-					fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
-					rc = 65
-				}
-				i++
-				continue
-			}
-			if isDigit(line[i]) {
-				for i < n && isDigit(line[i]) {
-					b.WriteByte(line[i])
-					i++
-				}
-				decimal_point := false
-				if line[i] == '.' {
-					decimal_point = true
-					b.WriteByte(line[i])
-					i++
-				}
-				if decimal_point {
-					if i == n || !isDigit(line[i]) {
-						rc = 65
-						fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", line_number)
-						i++
-						continue
-					} else {
-						for i < n && isDigit(line[i]) {
-							b.WriteByte(line[i])
-							i++
-						}
-					}
-				} // val, err := strconv.ParseFloat(b.String(), 32)
-				// if err != nil {
-				// 	log.Fatal("Error parsing integer")
-				// }
-				val := b.String()
-				token := Token{id: "NUMBER", token: val, content: b.String()}
-				tokens = append(tokens, token)
-				fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
-				i++
-				continue
-			}
-
-			b.WriteByte(line[i])
-			if line[i] == '=' || line[i] == '!' || line[i] == '<' || line[i] == '>' {
-				if i+1 < n && line[i+1] == '=' {
-					b.WriteByte(line[i+1])
-					i++
-				}
-			}
-
-			token, err := NewToken(b.String())
-			if err != nil {
+		n := len(lexer.line)
+		lexer.c = 0
+		for lexer.c < n {
+			ch := lexer.line[lexer.c]
+			switch {
+			case IsWhiteSpace(ch):
+			case IsSingleToken(ch):
+				lexer.HandleSingleToken(ch)
+			case ch == '=':
+				lexer.HandleEqualToken()
+			case ch == '!':
+				lexer.HandleBangToken()
+			case ch == '<':
+				lexer.HandleLessToken()
+			case ch == '>':
+				lexer.HandleGreaterToken()
+			case ch == '"':
+				lexer.HandleQuoteToken()
+			case IsDigit(ch):
+				lexer.HandleDigitToken()
+			default:
 				fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
-				rc = 65
-				continue
+				lexer.rc = 65
 			}
-			tokens = append(tokens, *token)
-			content := token.content
-			if token.content == "" {
-				content = "null"
-
-			}
-			fmt.Printf("%s %s %s\n", token.id, token.token, content)
+			lexer.c++
 		}
 		if err == io.EOF {
 			fmt.Printf("EOF  null\n")
 			break
 		}
-		line_number++
+		lexer.r++
 	}
-	os.Exit(rc)
+	os.Exit(lexer.rc)
 }
