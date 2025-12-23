@@ -223,6 +223,8 @@ func main() {
 		for lexer.c < n {
 			ch := lexer.line[lexer.c]
 			switch {
+			case lexer.c+1 < n && lexer.line[lexer.c:lexer.c+2] == "//":
+				lexer.c = n
 			case IsWhiteSpace(ch):
 			case IsSingleToken(ch):
 				lexer.HandleSingleToken(ch)
