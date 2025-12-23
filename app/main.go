@@ -138,18 +138,32 @@ func (lexer *Lexer) HandleDigitToken() {
 	// no . only digits
 	if lexer.c+1 == n || line[lexer.c+1] != '.' {
 		// build a NumberToken
+		integer := whole.String()
 		whole.WriteByte('.')
 		whole.WriteByte('0')
-		lexer.NewNumberToken(whole.String())
+		token := Token{
+			id:      "NUMBER",
+			token:   fmt.Sprintf("%s", integer),
+			content: whole.String(),
+		}
+		lexer.tokens = append(lexer.tokens, token)
+		fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 		return
 	}
 	lexer.c++
 	// now the token is .
 	if lexer.c+1 < n && !IsDigit(line[lexer.c+1]) {
 		lexer.c--
+		integer := whole.String()
 		whole.WriteByte('.')
 		whole.WriteByte('0')
-		lexer.NewNumberToken(whole.String())
+		token := Token{
+			id:      "NUMBER",
+			token:   fmt.Sprintf("%s", integer),
+			content: whole.String(),
+		}
+		lexer.tokens = append(lexer.tokens, token)
+		fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 		return
 	}
 	whole.WriteByte(line[lexer.c]) // should be .
@@ -157,7 +171,13 @@ func (lexer *Lexer) HandleDigitToken() {
 		lexer.c++
 		whole.WriteByte(line[lexer.c])
 	}
-	lexer.NewNumberToken(whole.String())
+	token := Token{
+		id:      "NUMBER",
+		token:   fmt.Sprintf("%s", whole.String()),
+		content: whole.String(),
+	}
+	lexer.tokens = append(lexer.tokens, token)
+	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 }
 
 func main() {
