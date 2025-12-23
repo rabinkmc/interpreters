@@ -17,3 +17,13 @@ func IsSingleToken(ch byte) bool {
 	}
 	return false
 }
+
+func IsAlpha(ch byte) bool {
+	return (ch >= 'a' && ch <= 'z') ||
+		(ch >= 'A' && ch <= 'Z') ||
+		ch == '_'
+}
+
+func IsAlphaNumeric(ch byte) bool {
+	return IsAlpha(ch) || IsDigit(ch)
+}

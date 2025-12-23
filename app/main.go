@@ -28,6 +28,13 @@ func NewLexer(reader *bufio.Reader) *Lexer {
 	return &Lexer{reader: reader}
 }
 
+func (lexer *Lexer) Peek() byte {
+	return lexer.line[lexer.c+1]
+}
+func (lexer *Lexer) Advance() {
+	lexer.c++
+}
+
 func (lexer *Lexer) HandleSingleToken(val byte) {
 	mapper := map[byte]string{
 		'(': "LEFT_PAREN",
@@ -189,6 +196,23 @@ func (lexer *Lexer) HandleDigitToken() {
 	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 }
 
+func (lexer *Lexer) HandleIdentifier() {
+	var b strings.Builder
+	b.WriteByte(lexer.line[lexer.c])
+	for IsAlphaNumeric(lexer.Peek()) {
+		b.WriteByte(lexer.Peek())
+		lexer.Advance()
+	}
+	token := Token{
+		id:      "IDENTIFIER",
+		token:   fmt.Sprintf("%s", b.String()),
+		content: "null",
+	}
+	lexer.tokens = append(lexer.tokens, token)
+	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+
+}
+
 func main() {
 	if len(os.Args) < 3 {
 		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize <filename>")
@@ -240,6 +264,8 @@ func main() {
 				lexer.HandleQuoteToken()
 			case IsDigit(ch):
 				lexer.HandleDigitToken()
+			case IsAlpha(ch):
+				lexer.HandleIdentifier()
 			default:
 				fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.r+1, ch)
 				lexer.rc = 65
