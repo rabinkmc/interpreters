@@ -212,7 +212,6 @@ func main() {
 	defer file.Close()
 
 	reader := bufio.NewReader(file)
-	line_number := 1
 	lexer := NewLexer(reader)
 	for {
 		lexer.line, err = reader.ReadString('\n')
@@ -240,7 +239,7 @@ func main() {
 			case IsDigit(ch):
 				lexer.HandleDigitToken()
 			default:
-				fmt.Fprintf(os.Stderr, "[line %d] Error: %v\n", line_number, err)
+				fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.r+1, ch)
 				lexer.rc = 65
 			}
 			lexer.c++
