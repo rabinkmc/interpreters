@@ -242,7 +242,6 @@ func main() {
 	lexer := NewLexer(reader)
 	for {
 		lexer.line, err = reader.ReadString('\n')
-		fmt.Println(lexer.line)
 		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
