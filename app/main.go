@@ -119,7 +119,7 @@ func (lexer *Lexer) HandleQuoteToken() {
 }
 
 func (lexer *Lexer) NewNumberToken(number string) {
-	token := Token{id: "NUMBER", token: fmt.Sprintf(`"%s"`, number), content: number}
+	token := Token{id: "NUMBER", token: fmt.Sprintf("%s", number), content: number}
 	lexer.tokens = append(lexer.tokens, token)
 	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 }
