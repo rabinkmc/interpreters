@@ -170,19 +170,16 @@ func (lexer *Lexer) HandleDigitToken() {
 		return
 	}
 	number.WriteByte(line[lexer.c]) // should be .
-	all_zeros := true
 	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
 		lexer.c++
-		if line[lexer.c] != '0' {
-			all_zeros = false
-		}
 		number.WriteByte(line[lexer.c])
 	}
 	content := number.String()
-	if all_zeros {
-		idx := strings.Index(content, ".")
-		content = content[:idx] + ".0"
+	content = strings.TrimRight(content, "0")
+	if content[len(content)-1] == '.' {
+		content = content + "0"
 	}
+
 	token := Token{
 		id:      "NUMBER",
 		token:   fmt.Sprintf("%s", number.String()),
