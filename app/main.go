@@ -206,6 +206,12 @@ func (lexer *Lexer) HandleIdentifier() {
 		b.WriteByte(lexer.Peek())
 		lexer.Advance()
 	}
+	token_val := ReservedWords(b.String())
+	if token_val != nil {
+		lexer.tokens = append(lexer.tokens, *token_val)
+		fmt.Printf("%s %s %s\n", token_val.id, token_val.token, token_val.content)
+		return
+	}
 	token := Token{
 		id:      "IDENTIFIER",
 		token:   fmt.Sprintf("%s", b.String()),
