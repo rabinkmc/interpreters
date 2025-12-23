@@ -132,12 +132,8 @@ func (lexer *Lexer) HandleDigitToken() {
 	var number strings.Builder
 	number.WriteByte(line[lexer.c])
 
-	all_zeros := true
 	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
 		lexer.c++
-		if line[lexer.c] != '0' {
-			all_zeros = false
-		}
 		number.WriteByte(line[lexer.c])
 	}
 	// no . only digits
@@ -148,9 +144,6 @@ func (lexer *Lexer) HandleDigitToken() {
 		number.WriteByte('0')
 
 		content := number.String()
-		if all_zeros {
-			content = "0.0"
-		}
 		token := Token{
 			id:      "NUMBER",
 			token:   fmt.Sprintf("%s", integ),
@@ -177,7 +170,7 @@ func (lexer *Lexer) HandleDigitToken() {
 		return
 	}
 	number.WriteByte(line[lexer.c]) // should be .
-	all_zeros = true
+	all_zeros := true
 	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
 		lexer.c++
 		if line[lexer.c] != '0' {
