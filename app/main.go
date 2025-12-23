@@ -29,6 +29,9 @@ func NewLexer(reader *bufio.Reader) *Lexer {
 }
 
 func (lexer *Lexer) Peek() byte {
+	if lexer.c+1 == len(lexer.line) {
+		return '\n'
+	}
 	return lexer.line[lexer.c+1]
 }
 func (lexer *Lexer) Advance() {
@@ -239,6 +242,7 @@ func main() {
 	lexer := NewLexer(reader)
 	for {
 		lexer.line, err = reader.ReadString('\n')
+		fmt.Println(lexer.line)
 		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
