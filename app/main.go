@@ -107,7 +107,7 @@ func (lexer *Lexer) HandleQuoteToken() {
 		lexer.c++
 	}
 	if lexer.c == n {
-		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.r)
+		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.r+1)
 		lexer.rc = 65
 		return
 	}
