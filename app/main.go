@@ -129,22 +129,32 @@ func (lexer *Lexer) HandleDigitToken() {
 	// case 2 there is a dot at the end
 	line := lexer.line
 	n := len(line)
-	var whole strings.Builder
-	whole.WriteByte(line[lexer.c])
+	var number strings.Builder
+	number.WriteByte(line[lexer.c])
+
+	all_zeros := true
 	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
 		lexer.c++
-		whole.WriteByte(line[lexer.c])
+		if line[lexer.c] != '0' {
+			all_zeros = false
+		}
+		number.WriteByte(line[lexer.c])
 	}
 	// no . only digits
 	if lexer.c+1 == n || line[lexer.c+1] != '.' {
 		// build a NumberToken
-		integer := whole.String()
-		whole.WriteByte('.')
-		whole.WriteByte('0')
+		integ := number.String()
+		number.WriteByte('.')
+		number.WriteByte('0')
+
+		content := number.String()
+		if all_zeros {
+			content = "0.0"
+		}
 		token := Token{
 			id:      "NUMBER",
-			token:   fmt.Sprintf("%s", integer),
-			content: whole.String(),
+			token:   fmt.Sprintf("%s", integ),
+			content: content,
 		}
 		lexer.tokens = append(lexer.tokens, token)
 		fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
@@ -154,27 +164,36 @@ func (lexer *Lexer) HandleDigitToken() {
 	// now the token is .
 	if lexer.c+1 < n && !IsDigit(line[lexer.c+1]) {
 		lexer.c--
-		integer := whole.String()
-		whole.WriteByte('.')
-		whole.WriteByte('0')
+		integ := number.String()
+		number.WriteByte('.')
+		number.WriteByte('0')
 		token := Token{
 			id:      "NUMBER",
-			token:   fmt.Sprintf("%s", integer),
-			content: whole.String(),
+			token:   fmt.Sprintf("%s", integ),
+			content: number.String(),
 		}
 		lexer.tokens = append(lexer.tokens, token)
 		fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 		return
 	}
-	whole.WriteByte(line[lexer.c]) // should be .
+	number.WriteByte(line[lexer.c]) // should be .
+	all_zeros = true
 	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
 		lexer.c++
-		whole.WriteByte(line[lexer.c])
+		if line[lexer.c] != '0' {
+			all_zeros = false
+		}
+		number.WriteByte(line[lexer.c])
+	}
+	content := number.String()
+	if all_zeros {
+		idx := strings.Index(content, ".")
+		content = content[:idx] + ".0"
 	}
 	token := Token{
 		id:      "NUMBER",
-		token:   fmt.Sprintf("%s", whole.String()),
-		content: whole.String(),
+		token:   fmt.Sprintf("%s", number.String()),
+		content: content,
 	}
 	lexer.tokens = append(lexer.tokens, token)
 	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
