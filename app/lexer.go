@@ -208,7 +208,11 @@ func (lexer *Lexer) HandleIdentifier() {
 
 func (lexer *Lexer) PrintCurrentToken() {
 	token := lexer.tokens[len(lexer.tokens)-1]
-	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
+	content := token.content
+	if content == "" {
+		content = "null"
+	}
+	fmt.Printf("%s %s %s\n", token.id, token.token, content)
 }
 
 func handleTokenize(file *os.File, print_token bool) *Lexer {
