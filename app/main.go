@@ -23,7 +23,7 @@ func main() {
 	rc := 0
 	switch command {
 	case "tokenize":
-		lexer := handleTokenize(file)
+		lexer := handleTokenize(file, true) // print tokens
 		rc = lexer.rc
 	case "parse":
 		handleParse(file)

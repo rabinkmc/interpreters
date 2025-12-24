@@ -211,7 +211,7 @@ func (lexer *Lexer) PrintCurrentToken() {
 	fmt.Printf("%s %s %s\n", token.id, token.token, token.content)
 }
 
-func handleTokenize(file *os.File) *Lexer {
+func handleTokenize(file *os.File, print_token bool) *Lexer {
 	reader := bufio.NewReader(file)
 	lexer := NewLexer(reader)
 	var err error
@@ -220,13 +220,15 @@ func handleTokenize(file *os.File) *Lexer {
 		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
-		n := len(lexer.line)
 		lexer.c = 0
-		for lexer.c < n {
+		line_size := len(lexer.line)
+		prev_size := len(lexer.tokens)
+		for lexer.c < line_size {
+			prev_size = len(lexer.tokens)
 			ch := lexer.line[lexer.c]
 			switch {
-			case lexer.c+1 < n && lexer.line[lexer.c:lexer.c+2] == "//":
-				lexer.c = n
+			case lexer.c+1 < line_size && lexer.line[lexer.c:lexer.c+2] == "//":
+				lexer.c = line_size
 			case IsWhiteSpace(ch):
 			case IsSingleToken(ch):
 				lexer.HandleSingleToken(ch)
@@ -248,13 +250,16 @@ func handleTokenize(file *os.File) *Lexer {
 				fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.r+1, ch)
 				lexer.rc = 65
 			}
-			if len(lexer.tokens) > 0 {
+			if print_token && prev_size != len(lexer.tokens) {
 				lexer.PrintCurrentToken()
 			}
 			lexer.c++
+			prev_size = len(lexer.tokens)
 		}
 		if err == io.EOF {
-			fmt.Printf("EOF  null\n")
+			if print_token {
+				fmt.Printf("EOF  null\n")
+			}
 			break
 		}
 		lexer.r++

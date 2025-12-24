@@ -6,7 +6,7 @@ import (
 )
 
 func handleParse(file *os.File) {
-	lexer := handleTokenize(file)
+	lexer := handleTokenize(file, false)
 	for _, token := range lexer.tokens {
 		if token.content == "null" {
 			fmt.Printf("%s", token.id)
