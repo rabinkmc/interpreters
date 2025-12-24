@@ -1,5 +1,10 @@
-app: main.go
-	go build -o app *.go
+.PHONY: tokenize parse clean
+app: *.go
+	go build -o app
 
-run: app
+tokenize: app
 	./app tokenize test.lox
+parse: app
+	./app parse test.lox
+clean:
+	rm -f app
