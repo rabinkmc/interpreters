@@ -98,7 +98,6 @@ func (lexer *Lexer) HandleBangToken() {
 	if lexer.PeekMatch('=') {
 		lexer.c++
 		token = Token{token: "!=", id: "BANG_EQUAL"}
-		return
 	} else {
 		token = Token{token: "!", id: "BANG"}
 	}
