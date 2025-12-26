@@ -65,6 +65,5 @@ func handleParse(file *os.File) {
 		}
 		parser.idx++
 	}
-	fmt.Println(len(res), res)
 	fmt.Printf("%s\n", strings.Join(res, " "))
 }
