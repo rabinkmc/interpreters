@@ -30,22 +30,22 @@ func IsAlphaNumeric(ch byte) bool {
 
 func ReservedWords(identifier string) *Token {
 	reserve_words := map[string]Token{
-		"and":    {token: "and", id: "AND", content: "null"},
-		"else":   {token: "else", id: "ELSE", content: "null"},
-		"class":  {token: "class", id: "CLASS", content: "null"},
-		"false":  {token: "false", id: "FALSE", content: "null"},
-		"for":    {token: "for", id: "FOR", content: "null"},
-		"fun":    {token: "fun", id: "FUN", content: "null"},
-		"if":     {token: "if", id: "IF", content: "null"},
-		"nil":    {token: "nil", id: "NIL", content: "null"},
-		"or":     {token: "or", id: "OR", content: "null"},
-		"print":  {token: "print", id: "PRINT", content: "null"},
-		"return": {token: "return", id: "RETURN", content: "null"},
-		"super":  {token: "super", id: "SUPER", content: "null"},
-		"this":   {token: "this", id: "THIS", content: "null"},
-		"true":   {token: "true", id: "TRUE", content: "null"},
-		"var":    {token: "var", id: "VAR", content: "null"},
-		"while":  {token: "while", id: "WHILE", content: "null"},
+		"and":    {token: "and", id: "AND"},
+		"else":   {token: "else", id: "ELSE"},
+		"class":  {token: "class", id: "CLASS"},
+		"false":  {token: "false", id: "FALSE"},
+		"for":    {token: "for", id: "FOR"},
+		"fun":    {token: "fun", id: "FUN"},
+		"if":     {token: "if", id: "IF"},
+		"nil":    {token: "nil", id: "NIL"},
+		"or":     {token: "or", id: "OR"},
+		"print":  {token: "print", id: "PRINT"},
+		"return": {token: "return", id: "RETURN"},
+		"super":  {token: "super", id: "SUPER"},
+		"this":   {token: "this", id: "THIS"},
+		"true":   {token: "true", id: "TRUE"},
+		"var":    {token: "var", id: "VAR"},
+		"while":  {token: "while", id: "WHILE"},
 	}
 	if token, exists := reserve_words[identifier]; exists {
 		return &token
