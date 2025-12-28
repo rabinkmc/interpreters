@@ -69,7 +69,7 @@ func (p *Parser) Term() Expr {
 	expr := p.Factor()
 	for p.Match("MINUS", "PLUS") {
 		operator := p.Previous().token
-		right := p.Term()
+		right := p.Factor()
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
 	return expr
@@ -79,7 +79,7 @@ func (p *Parser) Factor() Expr {
 	expr := p.Unary()
 	for p.Match("SLASH", "STAR") {
 		operator := p.Previous().token
-		right := p.Term()
+		right := p.Unary()
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
 	return expr
@@ -109,7 +109,7 @@ func (p *Parser) Primary() Expr {
 		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
 			exprs = append(exprs, p.Expression())
 		}
-		p.Consume("RIGHT_PAREN", "Right paren not found")
+		p.Consume("RIGHT_PAREN", "Error: right paren not found")
 		return GroupExpr{Expr: exprs}
 	}
 	return LiteralExpr{"ERR"}
