@@ -2,8 +2,15 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 )
+
+func handleParse(file io.Reader) string {
+	lexer := handleTokenize(file, false)
+	res := ParseTokens(lexer.tokens)
+	return res
+}
 
 func main() {
 	if len(os.Args) < 3 {
@@ -26,7 +33,8 @@ func main() {
 		lexer := handleTokenize(file, true) // print tokens
 		rc = lexer.rc
 	case "parse":
-		handleParse(file)
+		res := handleParse(file)
+		fmt.Println(res)
 	}
 	os.Exit(rc)
 }

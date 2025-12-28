@@ -1,69 +1,142 @@
 package main
 
-import (
-	"fmt"
-	"os"
-	"strings"
-)
-
 type Parser struct {
-	idx    int
-	tokens []Token
+	current int
+	tokens  []Token
 }
 
 func (p *Parser) Peek() Token {
-	EMPTY_TOKEN := Token{}
-	if p.idx+1 < len(p.tokens) {
-		return p.tokens[p.idx+1]
-	}
-	return EMPTY_TOKEN
+	return p.tokens[p.current]
 }
 
-func handleParse(file *os.File) {
-	lexer := handleTokenize(file, false)
-	parser := Parser{tokens: lexer.tokens}
-	res := []string{}
-	stack := []string{}
-	group_count := 0
-	for parser.idx < len(parser.tokens) {
-		token := parser.tokens[parser.idx]
-		switch {
-		case token.id == "NUMBER" || token.id == "STRING":
-			if group_count > 0 {
-				stack = append(stack, token.content)
-			} else {
-				res = append(res, token.content)
-			}
-		case token.id == "FALSE" || token.id == "TRUE" || token.id == "NIL":
-			if group_count > 0 {
-				stack = append(stack, token.token)
-			} else {
-				res = append(res, token.token)
-			}
-		case token.id == "LEFT_PAREN":
-			group_count++
-			stack = append(stack, token.token)
-		case token.id == "RIGHT_PAREN":
-			tmp := []string{}
-			for stack[len(stack)-1] != "(" {
-				tmp = append(tmp, stack[len(stack)-1])
-				stack = stack[:len(stack)-1]
-			}
-			// remove the last "(" character as well
-			stack = stack[:len(stack)-1]
-			// reverse the tmp
-			for left, right := 0, len(tmp)-1; left < right; left, right = left+1, right-1 {
-				tmp[left], tmp[right] = tmp[right], tmp[left]
-			}
-			group_count--
+func (p *Parser) IsAtEnd() bool {
+	return p.Peek().id == "EOF"
+}
 
-			if group_count > 0 {
-				stack = append(stack, fmt.Sprintf("(group %s)", strings.Join(tmp, " ")))
-			} else {
-				res = append(res, fmt.Sprintf("(group %s)", strings.Join(tmp, " ")))
-			}
-		}
-		parser.idx++
+func (p *Parser) Check(token_type string) bool {
+	if p.IsAtEnd() {
+		return false
 	}
-	fmt.Printf("%s\n", strings.Join(res, " "))
+	return p.Peek().id == token_type
+}
+
+func (p *Parser) Previous() Token {
+	return p.tokens[p.current-1]
+}
+
+func (p *Parser) Advance() Token {
+	if !(p.IsAtEnd()) {
+		p.current++
+	}
+	return p.Previous()
+}
+
+func (p *Parser) Match(types ...string) bool {
+	for _, typ := range types {
+		if p.Check(typ) {
+			p.Advance()
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Parser) Expression() Expr {
+	return p.Unary()
+}
+
+func (p *Parser) Equality() Expr {
+	expr := p.Comparison()
+	for p.Match("BANG_EQUAL", "EQUAL_EQUAL") {
+		operator := p.Previous().token
+		right := p.Comparison()
+		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+	}
+	return expr
+}
+
+func (p *Parser) Comparison() Expr {
+	expr := p.Term()
+	for p.Match("GREATER", "GREATER_EQUAL", "LESS", "LESS_EQUAL") {
+		operator := p.Previous().token
+		right := p.Term()
+		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+	}
+	return expr
+}
+
+func (p *Parser) Term() Expr {
+	expr := p.Factor()
+	for p.Match("MINUS", "PLUS") {
+		operator := p.Previous().token
+		right := p.Term()
+		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+	}
+	return expr
+}
+
+func (p *Parser) Factor() Expr {
+	expr := p.Unary()
+	for p.Match("SLASH", "STAR") {
+		operator := p.Previous().token
+		right := p.Term()
+		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+	}
+	return expr
+}
+
+func (p *Parser) Unary() Expr {
+	if p.Match("BANG", "MINUS") {
+		operator := p.Previous().token
+		expr := p.Unary()
+		return UnaryExpr{Expr: expr, Operator: operator}
+	}
+	return p.Primary()
+}
+
+func (p *Parser) Primary() Expr {
+	if p.Match("FALSE") {
+		return LiteralExpr{"false"}
+	}
+	if p.Match("TRUE") {
+		return LiteralExpr{"true"}
+	}
+	if p.Match("NIL") {
+		return LiteralExpr{"nil"}
+	}
+	if p.Match("LEFT_PAREN") {
+		exprs := []Expr{}
+		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
+			exprs = append(exprs, p.Expression())
+		}
+		p.Consume("RIGHT_PAREN", "Right paren not found")
+		return GroupExpr{Expr: exprs}
+	}
+	return LiteralExpr{"ERR"}
+}
+
+func (p *Parser) Consume(tokenType string, msg string) {
+	if p.Check(tokenType) {
+		p.Advance()
+		return
+	}
+	panic(msg)
+}
+
+func (p *Parser) Parse() Expr {
+	exprs := []Expr{}
+	for !p.IsAtEnd() {
+		exprs = append(exprs, p.Expression())
+	}
+	if len(exprs) == 1 {
+		return exprs[0]
+	}
+	return GroupExpr{Expr: exprs}
+}
+
+func ParseTokens(tokens []Token) string {
+	parser := Parser{tokens: tokens}
+	expr := parser.Parse()
+	printer := Printer{}
+	return printer.String(expr)
 }

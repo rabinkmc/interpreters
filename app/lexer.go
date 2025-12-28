@@ -214,7 +214,7 @@ func (lexer *Lexer) PrintCurrentToken() {
 	fmt.Printf("%s %s %s\n", token.id, token.token, content)
 }
 
-func handleTokenize(file *os.File, print_token bool) *Lexer {
+func handleTokenize(file io.Reader, print_token bool) *Lexer {
 	reader := bufio.NewReader(file)
 	lexer := NewLexer(reader)
 	var err error
@@ -260,6 +260,7 @@ func handleTokenize(file *os.File, print_token bool) *Lexer {
 			prev_size = len(lexer.tokens)
 		}
 		if err == io.EOF {
+			lexer.tokens = append(lexer.tokens, Token{id: "EOF"})
 			if print_token {
 				fmt.Printf("EOF  null\n")
 			}
