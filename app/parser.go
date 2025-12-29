@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Parser struct {
 	current int
 	tokens  []Token
@@ -104,6 +106,9 @@ func (p *Parser) Primary() Expr {
 	if p.Match("NIL") {
 		return LiteralExpr{"nil"}
 	}
+	if p.Match("NUMBER", "STRING") {
+		return LiteralExpr{p.Previous().content}
+	}
 	if p.Match("LEFT_PAREN") {
 		exprs := []Expr{}
 		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
@@ -136,6 +141,7 @@ func (p *Parser) Parse() Expr {
 
 func ParseTokens(tokens []Token) string {
 	parser := Parser{tokens: tokens}
+	fmt.Println(tokens)
 	expr := parser.Parse()
 	printer := Printer{}
 	return printer.String(expr)
