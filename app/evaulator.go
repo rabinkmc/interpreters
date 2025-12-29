@@ -52,7 +52,8 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 }
 
 func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
-	return ""
+	inner := e.Evaluate(expr.Expr[0])
+	return inner
 }
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
