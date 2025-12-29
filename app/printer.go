@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 )
 
@@ -34,7 +33,7 @@ func (p *Printer) visitLiteralExpr(expr LiteralExpr) any {
 		}
 		return "false"
 	case float64:
-		return strconv.FormatFloat(v, 'f', -1, 64)
+		return formatNumber(v)
 	case string:
 		return v
 	default:

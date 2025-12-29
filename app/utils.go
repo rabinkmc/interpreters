@@ -1,5 +1,10 @@
 package main
 
+import (
+	"math"
+	"strconv"
+)
+
 func IsDigit(ch uint8) bool {
 	return ch >= '0' && ch <= '9'
 }
@@ -53,4 +58,11 @@ func ReservedWords(identifier string) *Token {
 		return nil
 	}
 
+}
+
+func formatNumber(v float64) string {
+	if math.Trunc(v) == v {
+		return strconv.FormatFloat(v, 'f', 1, 64)
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
 }

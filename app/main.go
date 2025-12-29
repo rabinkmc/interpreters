@@ -33,11 +33,16 @@ func handleEvaluate(file io.Reader) {
 
 	evaluator := Evaluator{}
 	value := evaluator.Evaluate(expr)
-	if value == nil {
+	switch value.(type) {
+	case bool:
+		fmt.Println(value)
+	case string:
+		fmt.Println(value)
+	case float64:
+		fmt.Println(formatNumber(value.(float64)))
+	case nil:
 		fmt.Println("nil")
-		return
 	}
-	fmt.Println(value)
 }
 
 func main() {

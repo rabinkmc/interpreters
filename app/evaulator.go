@@ -23,6 +23,22 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 				return l + r
 			case MINUS:
 				return l - r
+			case "*":
+				return l * r
+			case "/":
+				return l / r
+			case ">":
+				return l > r
+			case "<":
+				return l < r
+			case "<=":
+				return l <= r
+			case ">=":
+				return l >= r
+			case "==":
+				return l == r
+			case "!=":
+				return l != r
 			}
 		} else {
 			log.Fatalf("Operands must be numbers")
