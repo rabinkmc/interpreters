@@ -8,6 +8,9 @@ import (
 
 func handleParse(file io.Reader) {
 	lexer := handleTokenize(file, false)
+	if lexer.rc != 0 {
+		os.Exit(65)
+	}
 	expr, err := ParseTokens(lexer.tokens)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
