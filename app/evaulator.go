@@ -66,6 +66,14 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 		case "!":
 			return !inner.(bool)
 		}
+	case nil:
+		switch expr.Operator {
+		case "-":
+			log.Fatalf("Invalid operation")
+			return -1
+		case "!":
+			return true
+		}
 	}
 	return "shouldn't be here"
 }
