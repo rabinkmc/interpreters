@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 type Parser struct {
 	current int
 	tokens  []Token
