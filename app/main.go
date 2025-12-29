@@ -39,7 +39,7 @@ func handleEvaluate(file io.Reader) {
 	case string:
 		fmt.Println(value)
 	case float64:
-		fmt.Println(formatNumber(value.(float64)))
+		fmt.Println(evalNumber(value.(float64)))
 	case nil:
 		fmt.Println("nil")
 	}

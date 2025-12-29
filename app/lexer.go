@@ -215,7 +215,7 @@ func (lexer *Lexer) PrintCurrentToken() {
 	value := "null"
 	switch token.value.(type) {
 	case float64:
-		value = formatNumber(token.value.(float64))
+		value = formatNumberToken(token.value.(float64))
 	case string:
 		value = token.value.(string)
 	}

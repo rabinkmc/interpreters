@@ -33,7 +33,7 @@ func (p *Printer) visitLiteralExpr(expr LiteralExpr) any {
 		}
 		return "false"
 	case float64:
-		return formatNumber(v)
+		return formatNumberToken(v)
 	case string:
 		return v
 	default:

@@ -60,9 +60,13 @@ func ReservedWords(identifier string) *Token {
 
 }
 
-func formatNumber(v float64) string {
+func formatNumberToken(v float64) string {
 	if math.Trunc(v) == v {
 		return strconv.FormatFloat(v, 'f', 1, 64)
 	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func evalNumber(v float64) string {
 	return strconv.FormatFloat(v, 'f', -1, 64)
 }
