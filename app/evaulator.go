@@ -23,11 +23,21 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			switch expr.Operator {
 			case PLUS:
 				return l + r
+			case "!=":
+				return l != r
+			case "==":
+				return l == r
 			default:
 				log.Fatalf("Invalid operation")
 				return "Invalid operation"
 			}
 		} else {
+			switch expr.Operator {
+			case "!=":
+				return true
+			case "==":
+				return false
+			}
 			log.Fatalf("Both operands must be string")
 			return "Both operands must be string"
 		}
@@ -57,6 +67,12 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 				return l != r
 			}
 		} else {
+			switch expr.Operator {
+			case "!=":
+				return true
+			case "==":
+				return false
+			}
 			log.Fatalf("Operands must be numbers")
 		}
 	}
