@@ -213,7 +213,7 @@ func (lexer *Lexer) HandleIdentifier() {
 func (lexer *Lexer) PrintCurrentToken() {
 	token := lexer.tokens[len(lexer.tokens)-1]
 	value := token.value
-	if value == "" {
+	if value == nil {
 		value = "null"
 	}
 	fmt.Printf("%s %s %s\n", token.id, token.token, value)
