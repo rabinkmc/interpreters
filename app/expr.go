@@ -5,7 +5,7 @@ import (
 )
 
 type Expr interface {
-	accept(Visitor) string
+	accept(Visitor) any
 }
 
 type BinaryExpr struct {
@@ -27,19 +27,19 @@ type LiteralExpr struct {
 	Value string
 }
 
-func (expr LiteralExpr) accept(visitor Visitor) string {
+func (expr LiteralExpr) accept(visitor Visitor) any {
 	return visitor.visitLiteralExpr(expr)
 }
 
-func (expr BinaryExpr) accept(visitor Visitor) string {
+func (expr BinaryExpr) accept(visitor Visitor) any {
 	return visitor.visitBinaryExpr(expr)
 }
 
-func (expr UnaryExpr) accept(visitor Visitor) string {
+func (expr UnaryExpr) accept(visitor Visitor) any {
 	return visitor.visitUnaryExpr(expr)
 }
 
-func (expr GroupExpr) accept(visitor Visitor) string {
+func (expr GroupExpr) accept(visitor Visitor) any {
 	return visitor.visitGroupExpr(expr)
 }
 
@@ -53,7 +53,7 @@ type Visitor interface {
 type Printer struct{}
 
 func (p *Printer) String(expr Expr) string {
-	return expr.accept(p)
+	return expr.accept(p).(string)
 }
 
 func (p *Printer) visitBinaryExpr(expr BinaryExpr) string {
@@ -78,7 +78,7 @@ func (p *Printer) parenthesize(name string, exprs ...Expr) string {
 	b.WriteString(name)
 	for _, expr := range exprs {
 		b.WriteString(" ")
-		res := expr.accept(p)
+		res := expr.accept(p).(string)
 		b.WriteString(res)
 	}
 	b.WriteString(")")
