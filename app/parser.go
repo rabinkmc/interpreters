@@ -109,7 +109,7 @@ func (p *Parser) Primary() Expr {
 		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
 			exprs = append(exprs, p.Expression())
 		}
-		p.Consume("RIGHT_PAREN", "Error: right paren not found")
+		p.Consume("RIGHT_PAREN", "Err: right paren not found")
 		return GroupExpr{Expr: exprs}
 	}
 	return LiteralExpr{"ERR"}
