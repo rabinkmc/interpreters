@@ -141,16 +141,16 @@ func (p *Parser) Unary() (Expr, error) {
 
 func (p *Parser) Primary() (Expr, error) {
 	if p.Match("FALSE") {
-		return LiteralExpr{"false"}, nil
+		return LiteralExpr{false}, nil
 	}
 	if p.Match("TRUE") {
-		return LiteralExpr{"true"}, nil
+		return LiteralExpr{true}, nil
 	}
 	if p.Match("NIL") {
-		return LiteralExpr{"nil"}, nil
+		return LiteralExpr{nil}, nil
 	}
 	if p.Match("NUMBER", "STRING") {
-		return LiteralExpr{p.Previous().content}, nil
+		return LiteralExpr{p.Previous().value}, nil
 	}
 	if p.Match("LEFT_PAREN") {
 		exprs := []Expr{}
@@ -201,7 +201,7 @@ func (p *Parser) Parse() (Expr, error) {
 	return GroupExpr{Expr: exprs}, nil
 }
 
-func ParseTokens(tokens []Token) (Expr, error) {
+func BuildSyntaxTree(tokens []Token) (Expr, error) {
 	parser := Parser{tokens: tokens}
 	return parser.Parse()
 }

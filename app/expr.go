@@ -1,9 +1,5 @@
 package main
 
-import (
-	"strings"
-)
-
 type Expr interface {
 	accept(Visitor) any
 }
@@ -24,7 +20,7 @@ type GroupExpr struct {
 }
 
 type LiteralExpr struct {
-	Value string
+	Value any
 }
 
 func (expr LiteralExpr) accept(visitor Visitor) any {
@@ -44,43 +40,8 @@ func (expr GroupExpr) accept(visitor Visitor) any {
 }
 
 type Visitor interface {
-	visitBinaryExpr(BinaryExpr) string
-	visitGroupExpr(GroupExpr) string
-	visitUnaryExpr(UnaryExpr) string
-	visitLiteralExpr(LiteralExpr) string
-}
-
-type Printer struct{}
-
-func (p *Printer) String(expr Expr) string {
-	return expr.accept(p).(string)
-}
-
-func (p *Printer) visitBinaryExpr(expr BinaryExpr) string {
-	return p.parenthesize(expr.Operator, expr.Left, expr.Right)
-}
-
-func (p *Printer) visitUnaryExpr(expr UnaryExpr) string {
-	return p.parenthesize(expr.Operator, expr.Expr)
-}
-
-func (p *Printer) visitGroupExpr(expr GroupExpr) string {
-	return p.parenthesize("group", expr.Expr...)
-}
-
-func (p *Printer) visitLiteralExpr(expr LiteralExpr) string {
-	return expr.Value
-}
-
-func (p *Printer) parenthesize(name string, exprs ...Expr) string {
-	var b strings.Builder
-	b.WriteString("(")
-	b.WriteString(name)
-	for _, expr := range exprs {
-		b.WriteString(" ")
-		res := expr.accept(p).(string)
-		b.WriteString(res)
-	}
-	b.WriteString(")")
-	return b.String()
+	visitBinaryExpr(BinaryExpr) any
+	visitGroupExpr(GroupExpr) any
+	visitUnaryExpr(UnaryExpr) any
+	visitLiteralExpr(LiteralExpr) any
 }

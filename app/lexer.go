@@ -6,13 +6,14 @@ import (
 	"io"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 )
 
 type Token struct {
-	id      string
-	token   string
-	content string
+	id    string
+	token string
+	value any
 }
 
 type Lexer struct {
@@ -120,7 +121,7 @@ func (lexer *Lexer) HandleQuoteToken() {
 	}
 
 	val := b.String()
-	token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), content: val}
+	token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), value: val}
 	lexer.tokens = append(lexer.tokens, token)
 }
 
@@ -144,10 +145,11 @@ func (lexer *Lexer) HandleDigitToken() {
 		number.WriteByte('0')
 
 		content := number.String()
+		value, _ := strconv.ParseFloat(content, 10)
 		token := Token{
-			id:      "NUMBER",
-			token:   fmt.Sprintf("%s", integ),
-			content: content,
+			id:    "NUMBER",
+			token: fmt.Sprintf("%s", integ),
+			value: value,
 		}
 		lexer.tokens = append(lexer.tokens, token)
 		return
@@ -159,10 +161,12 @@ func (lexer *Lexer) HandleDigitToken() {
 		integ := number.String()
 		number.WriteByte('.')
 		number.WriteByte('0')
+
+		value, _ := strconv.ParseFloat(number.String(), 10)
 		token := Token{
-			id:      "NUMBER",
-			token:   fmt.Sprintf("%s", integ),
-			content: number.String(),
+			id:    "NUMBER",
+			token: fmt.Sprintf("%s", integ),
+			value: value,
 		}
 		lexer.tokens = append(lexer.tokens, token)
 		return
@@ -178,10 +182,11 @@ func (lexer *Lexer) HandleDigitToken() {
 		content = content + "0"
 	}
 
+	value, _ := strconv.ParseFloat(number.String(), 10)
 	token := Token{
-		id:      "NUMBER",
-		token:   fmt.Sprintf("%s", number.String()),
-		content: content,
+		id:    "NUMBER",
+		token: fmt.Sprintf("%s", number.String()),
+		value: value,
 	}
 	lexer.tokens = append(lexer.tokens, token)
 }
@@ -207,11 +212,11 @@ func (lexer *Lexer) HandleIdentifier() {
 
 func (lexer *Lexer) PrintCurrentToken() {
 	token := lexer.tokens[len(lexer.tokens)-1]
-	content := token.content
-	if content == "" {
-		content = "null"
+	value := token.value
+	if value == "" {
+		value = "null"
 	}
-	fmt.Printf("%s %s %s\n", token.id, token.token, content)
+	fmt.Printf("%s %s %s\n", token.id, token.token, value)
 }
 
 func handleTokenize(file io.Reader, print_token bool) *Lexer {

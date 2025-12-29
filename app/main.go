@@ -11,7 +11,7 @@ func handleParse(file io.Reader) {
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	expr, err := ParseTokens(lexer.tokens)
+	expr, err := BuildSyntaxTree(lexer.tokens)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
@@ -20,9 +20,29 @@ func handleParse(file io.Reader) {
 	fmt.Println(printer.String(expr))
 }
 
+func handleEvaluate(file io.Reader) {
+	lexer := handleTokenize(file, false)
+	if lexer.rc != 0 {
+		os.Exit(65)
+	}
+	expr, err := BuildSyntaxTree(lexer.tokens)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(65)
+	}
+
+	evaluator := Evaluator{}
+	value := evaluator.Evaluate(expr)
+	if value == nil {
+		fmt.Println("nil")
+		return
+	}
+	fmt.Println(value)
+}
+
 func main() {
 	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize|parse <filename>")
+		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize|parse|evaluate <filename>")
 		os.Exit(1)
 	}
 
@@ -42,6 +62,8 @@ func main() {
 		rc = lexer.rc
 	case "parse":
 		handleParse(file)
+	case "evaluate":
+		handleEvaluate(file)
 	}
 	os.Exit(rc)
 }
