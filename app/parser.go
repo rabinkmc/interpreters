@@ -1,8 +1,25 @@
 package main
 
+import (
+	"fmt"
+)
+
 type Parser struct {
 	current int
 	tokens  []Token
+}
+
+type ParseError struct {
+	Line    int
+	Token   string
+	Message string
+}
+
+func (e *ParseError) Error() string {
+	return fmt.Sprintf(
+		"[line %d] Error at '%s': %s",
+		e.Line, e.Token, e.Message,
+	)
 }
 
 func (p *Parser) Peek() Token {
@@ -41,105 +58,150 @@ func (p *Parser) Match(types ...string) bool {
 	return false
 }
 
-func (p *Parser) Expression() Expr {
+func (p *Parser) Expression() (Expr, error) {
 	return p.Equality()
 }
 
-func (p *Parser) Equality() Expr {
-	expr := p.Comparison()
+func (p *Parser) Equality() (Expr, error) {
+	expr, err := p.Comparison()
+	if err != nil {
+		return nil, err
+	}
+
 	for p.Match("BANG_EQUAL", "EQUAL_EQUAL") {
 		operator := p.Previous().token
-		right := p.Comparison()
+		right, err := p.Comparison()
+		if err != nil {
+			return nil, err
+		}
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
-	return expr
+	return expr, nil
 }
 
-func (p *Parser) Comparison() Expr {
-	expr := p.Term()
+func (p *Parser) Comparison() (Expr, error) {
+	expr, err := p.Term()
+	if err != nil {
+		return nil, err
+	}
 	for p.Match("GREATER", "GREATER_EQUAL", "LESS", "LESS_EQUAL") {
 		operator := p.Previous().token
-		right := p.Term()
+		right, err := p.Term()
+		if err != nil {
+			return nil, err
+		}
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
-	return expr
+	return expr, nil
 }
 
-func (p *Parser) Term() Expr {
-	expr := p.Factor()
+func (p *Parser) Term() (Expr, error) {
+	expr, err := p.Factor()
+	if err != nil {
+		return nil, err
+	}
 	for p.Match("MINUS", "PLUS") {
 		operator := p.Previous().token
-		right := p.Factor()
+		right, err := p.Factor()
+		if err != nil {
+			return nil, err
+		}
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
-	return expr
+	return expr, nil
 }
 
-func (p *Parser) Factor() Expr {
-	expr := p.Unary()
+func (p *Parser) Factor() (Expr, error) {
+	expr, err := p.Unary()
+	if err != nil {
+		return nil, err
+	}
 	for p.Match("SLASH", "STAR") {
 		operator := p.Previous().token
-		right := p.Unary()
+		right, err := p.Unary()
+		if err != nil {
+			return nil, err
+		}
 		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
 	}
-	return expr
+	return expr, nil
 }
 
-func (p *Parser) Unary() Expr {
+func (p *Parser) Unary() (Expr, error) {
 	if p.Match("BANG", "MINUS") {
 		operator := p.Previous().token
-		expr := p.Unary()
-		return UnaryExpr{Expr: expr, Operator: operator}
+		expr, err := p.Unary()
+		if err != nil {
+			return nil, err
+		}
+		return UnaryExpr{Expr: expr, Operator: operator}, nil
 	}
 	return p.Primary()
 }
 
-func (p *Parser) Primary() Expr {
+func (p *Parser) Primary() (Expr, error) {
 	if p.Match("FALSE") {
-		return LiteralExpr{"false"}
+		return LiteralExpr{"false"}, nil
 	}
 	if p.Match("TRUE") {
-		return LiteralExpr{"true"}
+		return LiteralExpr{"true"}, nil
 	}
 	if p.Match("NIL") {
-		return LiteralExpr{"nil"}
+		return LiteralExpr{"nil"}, nil
 	}
 	if p.Match("NUMBER", "STRING") {
-		return LiteralExpr{p.Previous().content}
+		return LiteralExpr{p.Previous().content}, nil
 	}
 	if p.Match("LEFT_PAREN") {
 		exprs := []Expr{}
 		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
-			exprs = append(exprs, p.Expression())
+			expr, err := p.Expression()
+			if err != nil {
+				return nil, err
+			}
+			exprs = append(exprs, expr)
 		}
-		p.Consume("RIGHT_PAREN", "Err: right paren not found")
-		return GroupExpr{Expr: exprs}
+		err := p.Consume("RIGHT_PAREN", "Err: right paren not found")
+		if err != nil {
+			return nil, err
+		}
+		return GroupExpr{Expr: exprs}, nil
 	}
-	return LiteralExpr{"ERR"}
+	return nil, &ParseError{
+		Line:    1,
+		Token:   p.Peek().token,
+		Message: "Expect expression.",
+	}
 }
 
-func (p *Parser) Consume(tokenType string, msg string) {
+func (p *Parser) Consume(tokenType string, msg string) error {
 	if p.Check(tokenType) {
 		p.Advance()
-		return
+		return nil
 	}
-	panic(msg)
+	return &ParseError{
+		Line:    1,
+		Token:   ")",
+		Message: "Right paren not found",
+	}
 }
 
-func (p *Parser) Parse() Expr {
+func (p *Parser) Parse() (Expr, error) {
 	exprs := []Expr{}
 	for !p.IsAtEnd() {
-		exprs = append(exprs, p.Expression())
+		expr, err := p.Expression()
+		if err != nil {
+			return nil, err
+		}
+		exprs = append(exprs, expr)
 	}
 	if len(exprs) == 1 {
-		return exprs[0]
+		return exprs[0], nil
 	}
-	return GroupExpr{Expr: exprs}
+	return GroupExpr{Expr: exprs}, nil
 }
 
-func ParseTokens(tokens []Token) string {
+func ParseTokens(tokens []Token) (Expr, error) {
 	parser := Parser{tokens: tokens}
-	expr := parser.Parse()
-	printer := Printer{}
-	return printer.String(expr)
+	return parser.Parse()
 }

@@ -6,10 +6,15 @@ import (
 	"os"
 )
 
-func handleParse(file io.Reader) string {
+func handleParse(file io.Reader) {
 	lexer := handleTokenize(file, false)
-	res := ParseTokens(lexer.tokens)
-	return res
+	expr, err := ParseTokens(lexer.tokens)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(65)
+	}
+	printer := Printer{}
+	fmt.Println(printer.String(expr))
 }
 
 func main() {
@@ -33,8 +38,7 @@ func main() {
 		lexer := handleTokenize(file, true) // print tokens
 		rc = lexer.rc
 	case "parse":
-		res := handleParse(file)
-		fmt.Println(res)
+		handleParse(file)
 	}
 	os.Exit(rc)
 }

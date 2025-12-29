@@ -260,7 +260,7 @@ func handleTokenize(file io.Reader, print_token bool) *Lexer {
 			prev_size = len(lexer.tokens)
 		}
 		if err == io.EOF {
-			lexer.tokens = append(lexer.tokens, Token{id: "EOF"})
+			lexer.tokens = append(lexer.tokens, Token{id: "EOF", token: "eof"})
 			if print_token {
 				fmt.Printf("EOF  null\n")
 			}
