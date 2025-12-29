@@ -141,7 +141,6 @@ func (p *Parser) Parse() Expr {
 
 func ParseTokens(tokens []Token) string {
 	parser := Parser{tokens: tokens}
-	fmt.Println(tokens)
 	expr := parser.Parse()
 	printer := Printer{}
 	return printer.String(expr)
