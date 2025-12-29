@@ -42,7 +42,7 @@ func (p *Parser) Match(types ...string) bool {
 }
 
 func (p *Parser) Expression() Expr {
-	return p.Unary()
+	return p.Equality()
 }
 
 func (p *Parser) Equality() Expr {
