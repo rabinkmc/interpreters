@@ -48,7 +48,26 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 }
 
 func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
-	return ""
+	inner := e.Evaluate(expr.Expr)
+	switch inner.(type) {
+	case float64:
+		switch expr.Operator {
+		case "-":
+			return -1 * inner.(float64)
+		case "!":
+			log.Fatalf("Invalid operation")
+			return -1
+		}
+	case bool:
+		switch expr.Operator {
+		case "-":
+			log.Fatalf("Invalid operation")
+			return -1
+		case "!":
+			return !inner.(bool)
+		}
+	}
+	return "shouldn't be here"
 }
 
 func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
