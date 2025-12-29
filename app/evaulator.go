@@ -1,6 +1,8 @@
 package main
 
-import "log"
+import (
+	"log"
+)
 
 type Evaluator struct{}
 
@@ -16,6 +18,20 @@ const (
 func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	left := e.Evaluate(expr.Left)
 	right := e.Evaluate(expr.Right)
+	if l, ok := left.(string); ok {
+		if r, ok := right.(string); ok {
+			switch expr.Operator {
+			case PLUS:
+				return l + r
+			default:
+				log.Fatalf("Invalid operation")
+				return "Invalid operation"
+			}
+		} else {
+			log.Fatalf("Both operands must be string")
+			return "Both operands must be string"
+		}
+	}
 	if l, ok := left.(float64); ok {
 		if r, ok := right.(float64); ok {
 			switch expr.Operator {
