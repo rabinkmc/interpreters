@@ -212,9 +212,12 @@ func (lexer *Lexer) HandleIdentifier() {
 
 func (lexer *Lexer) PrintCurrentToken() {
 	token := lexer.tokens[len(lexer.tokens)-1]
-	value := token.value
-	if value == nil {
-		value = "null"
+	value := "null"
+	switch token.value.(type) {
+	case float64:
+		value = formatNumber(token.value.(float64))
+	case string:
+		value = token.value.(string)
 	}
 	fmt.Printf("%s %s %s\n", token.id, token.token, value)
 }
