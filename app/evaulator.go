@@ -146,7 +146,8 @@ func handleEvaluate(file io.Reader) {
 	value := evaluator.Evaluate(expr)
 	switch value.(type) {
 	case *SematicError:
-		fmt.Printf("%v\n", value.(*SematicError))
+		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
+		os.Exit(70)
 	case bool:
 		fmt.Println(value)
 	case string:
