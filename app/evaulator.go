@@ -92,7 +92,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			return err
 		}
 	}
-	return -1
+	return err
 }
 
 func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
