@@ -32,6 +32,10 @@ const (
 func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	left := e.Evaluate(expr.Left)
 	right := e.Evaluate(expr.Right)
+	err := &SematicError{
+		Line:    1,
+		Message: "Operands must be numbers.",
+	}
 	if l, ok := left.(string); ok {
 		if r, ok := right.(string); ok {
 			switch expr.Operator {
@@ -42,7 +46,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return l == r
 			default:
-				return &SematicError{Line: 1, Message: "Operand must be a number."}
+				return err
 			}
 		} else {
 			switch expr.Operator {
@@ -51,7 +55,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			}
-			return &SematicError{Line: 1, Message: "Operand must be a number"}
+			return err
 		}
 	}
 	if l, ok := left.(float64); ok {
@@ -85,7 +89,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			}
-			return &SematicError{Line: 1, Message: "Operand must be a number"}
+			return err
 		}
 	}
 	return -1
@@ -93,6 +97,10 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 
 func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 	inner := e.Evaluate(expr.Expr)
+	err := &SematicError{
+		Line:    1,
+		Message: "Operand must be a number.",
+	}
 	switch inner.(type) {
 	case float64:
 		switch expr.Operator {
@@ -107,19 +115,19 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 	case bool:
 		switch expr.Operator {
 		case "-":
-			return &SematicError{Line: 1, Message: "Operand must be a number."}
+			return err
 		case "!":
 			return !inner.(bool)
 		}
 	case nil:
 		switch expr.Operator {
 		case "-":
-			return &SematicError{Line: 1, Message: "Operand must be a number."}
+			return err
 		case "!":
 			return true
 		}
 	}
-	return &SematicError{Line: 1, Message: "Operand must be a number."}
+	return err
 }
 
 func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
