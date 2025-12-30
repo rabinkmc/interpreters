@@ -20,31 +20,6 @@ func handleParse(file io.Reader) {
 	fmt.Println(printer.String(expr))
 }
 
-func handleEvaluate(file io.Reader) {
-	lexer := handleTokenize(file, false)
-	if lexer.rc != 0 {
-		os.Exit(65)
-	}
-	expr, err := BuildSyntaxTree(lexer.tokens)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "%v\n", err)
-		os.Exit(65)
-	}
-
-	evaluator := Evaluator{}
-	value := evaluator.Evaluate(expr)
-	switch value.(type) {
-	case bool:
-		fmt.Println(value)
-	case string:
-		fmt.Println(value)
-	case float64:
-		fmt.Println(evalNumber(value.(float64)))
-	case nil:
-		fmt.Println("nil")
-	}
-}
-
 func main() {
 	if len(os.Args) < 3 {
 		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize|parse|evaluate <filename>")

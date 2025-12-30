@@ -1,13 +1,27 @@
 package main
 
 import (
-	"log"
+	"fmt"
+	"io"
+	"os"
 )
 
 type Evaluator struct{}
 
 func (e *Evaluator) Evaluate(expr Expr) any {
 	return expr.accept(e)
+}
+
+type SematicError struct {
+	Line    int
+	Message string
+}
+
+func (e *SematicError) Error() string {
+	return fmt.Sprintf(
+		"%s\n[Line %d]",
+		e.Message, e.Line,
+	)
 }
 
 const (
@@ -28,8 +42,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return l == r
 			default:
-				log.Fatalf("Invalid operation")
-				return "Invalid operation"
+				return &SematicError{Line: 1, Message: "Operand must be a number."}
 			}
 		} else {
 			switch expr.Operator {
@@ -38,8 +51,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			}
-			log.Fatalf("Both operands must be string")
-			return "Both operands must be string"
+			return &SematicError{Line: 1, Message: "Operand must be a number"}
 		}
 	}
 	if l, ok := left.(float64); ok {
@@ -73,7 +85,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			}
-			log.Fatalf("Operands must be numbers")
+			return &SematicError{Line: 1, Message: "Operand must be a number"}
 		}
 	}
 	return -1
@@ -95,21 +107,19 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 	case bool:
 		switch expr.Operator {
 		case "-":
-			log.Fatalf("Invalid operation")
-			return -1
+			return &SematicError{Line: 1, Message: "Operand must be a number."}
 		case "!":
 			return !inner.(bool)
 		}
 	case nil:
 		switch expr.Operator {
 		case "-":
-			log.Fatalf("Invalid operation")
-			return -1
+			return &SematicError{Line: 1, Message: "Operand must be a number."}
 		case "!":
 			return true
 		}
 	}
-	return "shouldn't be here"
+	return &SematicError{Line: 1, Message: "Operand must be a number."}
 }
 
 func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
@@ -119,4 +129,31 @@ func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
 	return expr.Value
+}
+
+func handleEvaluate(file io.Reader) {
+	lexer := handleTokenize(file, false)
+	if lexer.rc != 0 {
+		os.Exit(65)
+	}
+	expr, err := BuildSyntaxTree(lexer.tokens)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(65)
+	}
+
+	evaluator := Evaluator{}
+	value := evaluator.Evaluate(expr)
+	switch value.(type) {
+	case *SematicError:
+		fmt.Printf("%v\n", value.(*SematicError))
+	case bool:
+		fmt.Println(value)
+	case string:
+		fmt.Println(value)
+	case float64:
+		fmt.Println(evalNumber(value.(float64)))
+	case nil:
+		fmt.Println("nil")
+	}
 }
