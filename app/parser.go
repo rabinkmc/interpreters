@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"os"
 )
 
@@ -29,10 +28,10 @@ func (p *Parser) Peek() Token {
 }
 
 func (p *Parser) IsAtEnd() bool {
-	return p.Peek().id == "EOF"
+	return p.Peek().id == EOF
 }
 
-func (p *Parser) Check(token_type string) bool {
+func (p *Parser) Check(token_type TokenType) bool {
 	if p.IsAtEnd() {
 		return false
 	}
@@ -50,7 +49,7 @@ func (p *Parser) Advance() Token {
 	return p.Previous()
 }
 
-func (p *Parser) Match(types ...string) bool {
+func (p *Parser) Match(types ...TokenType) bool {
 	for _, typ := range types {
 		if p.Check(typ) {
 			p.Advance()
@@ -70,8 +69,8 @@ func (p *Parser) Equality() (Expr, error) {
 		return nil, err
 	}
 
-	for p.Match("BANG_EQUAL", "EQUAL_EQUAL") {
-		operator := p.Previous().token
+	for p.Match(BANG_EQUAL, EQUAL_EQUAL) {
+		operator := p.Previous().lexeme
 		right, err := p.Comparison()
 		if err != nil {
 			return nil, err
@@ -86,8 +85,8 @@ func (p *Parser) Comparison() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-	for p.Match("GREATER", "GREATER_EQUAL", "LESS", "LESS_EQUAL") {
-		operator := p.Previous().token
+	for p.Match(GREATER, GREATER_EQUAL, LESS, LESS_EQUAL) {
+		operator := p.Previous().lexeme
 		right, err := p.Term()
 		if err != nil {
 			return nil, err
@@ -102,8 +101,8 @@ func (p *Parser) Term() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-	for p.Match("MINUS", "PLUS") {
-		operator := p.Previous().token
+	for p.Match(MINUS, PLUS) {
+		operator := p.Previous().lexeme
 		right, err := p.Factor()
 		if err != nil {
 			return nil, err
@@ -118,8 +117,8 @@ func (p *Parser) Factor() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-	for p.Match("SLASH", "STAR") {
-		operator := p.Previous().token
+	for p.Match(SLASH, STAR) {
+		operator := p.Previous().lexeme
 		right, err := p.Unary()
 		if err != nil {
 			return nil, err
@@ -130,8 +129,8 @@ func (p *Parser) Factor() (Expr, error) {
 }
 
 func (p *Parser) Unary() (Expr, error) {
-	if p.Match("BANG", "MINUS") {
-		operator := p.Previous().token
+	if p.Match(BANG, MINUS) {
+		operator := p.Previous().lexeme
 		expr, err := p.Unary()
 		if err != nil {
 			return nil, err
@@ -142,54 +141,54 @@ func (p *Parser) Unary() (Expr, error) {
 }
 
 func (p *Parser) Primary() (Expr, error) {
-	if p.Match("FALSE") {
-		return LiteralExpr{false}, nil
+	if p.Match(FALSE) {
+		return LiteralExpr{false, p.Previous()}, nil
 	}
-	if p.Match("TRUE") {
-		return LiteralExpr{true}, nil
+	if p.Match(TRUE) {
+		return LiteralExpr{true, p.Previous()}, nil
 	}
-	if p.Match("NIL") {
-		return LiteralExpr{nil}, nil
+	if p.Match(NIL) {
+		return LiteralExpr{nil, p.Previous()}, nil
 	}
-	if p.Match("NUMBER", "STRING") {
-		return LiteralExpr{p.Previous().value}, nil
+	if p.Match(NUMBER, STRING) {
+		return LiteralExpr{p.Previous().literal, p.Previous()}, nil
 	}
-	if p.Match("LEFT_PAREN") {
+	if p.Match(LEFT_PAREN) {
 		exprs := []Expr{}
-		for !p.Check("RIGHT_PAREN") && !p.IsAtEnd() {
+		for !p.Check(RIGHT_PAREN) && !p.IsAtEnd() {
 			expr, err := p.Expression()
 			if err != nil {
 				return nil, err
 			}
 			exprs = append(exprs, expr)
 		}
-		err := p.Consume("RIGHT_PAREN", "Err: right paren not found")
+		err := p.Consume(RIGHT_PAREN, "Err: right paren not found")
 		if err != nil {
 			return nil, err
 		}
 		return GroupExpr{Expr: exprs}, nil
 	}
 	return nil, &ParseError{
-		Line:    1,
-		Token:   p.Peek().token,
+		Line:    p.Peek().line,
+		Token:   p.Peek().lexeme,
 		Message: "Expect expression.",
 	}
 }
 
-func (p *Parser) Consume(tokenType string, msg string) error {
+func (p *Parser) Consume(tokenType TokenType, msg string) error {
 	if p.Check(tokenType) {
 		p.Advance()
 		return nil
 	}
 	token := ""
 	switch tokenType {
-	case "RIGHT_PAREN":
+	case RIGHT_PAREN:
 		token = ")"
-	case "SEMICOLON":
+	case SEMICOLON:
 		token = ";"
 	}
 	return &ParseError{
-		Line:    1,
+		Line:    p.Peek().line,
 		Token:   token,
 		Message: msg,
 	}
@@ -208,7 +207,7 @@ func (p *Parser) Parse() ([]Stmt, error) {
 }
 
 func (p *Parser) Statement() (Stmt, error) {
-	if p.Match("PRINT") {
+	if p.Match(PRINT) {
 		stmt, err := p.PrintStatement()
 		if err != nil {
 			return nil, err
@@ -228,7 +227,7 @@ func (p *Parser) PrintStatement() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = p.Consume("SEMICOLON", "Expect ';' after expression.")
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
 	if COMMAND == "run" {
 		if err != nil {
 			return nil, err
@@ -242,7 +241,7 @@ func (p *Parser) ExpressionStatement() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = p.Consume("SEMICOLON", "Expect ';' after expression.")
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
 	if COMMAND == "run" {
 		if err != nil {
 			return nil, err
@@ -256,12 +255,13 @@ func BuildSyntaxTree(tokens []Token) ([]Stmt, error) {
 	return parser.Parse()
 }
 
-func handleParse(file io.Reader) {
-	lexer := handleTokenize(file, false)
+func handleParse(source string) {
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	statements, err := BuildSyntaxTree(lexer.tokens)
+	statements, err := BuildSyntaxTree(tokens)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)

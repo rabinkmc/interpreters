@@ -2,18 +2,55 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"testing"
 )
 
-func TestLexer(t *testing.T) {
-	file, err := os.Open("test.lox")
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
-		os.Exit(1)
+func TestLexerSimple(t *testing.T) {
+	source := "*!===>=<<="
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	tokens = tokens[:len(tokens)-1]
+	for _, token := range tokens {
+		fmt.Println(token)
 	}
-	defer file.Close()
-	lexer := handleTokenize(file, false)
-	fmt.Printf("%#v\n", lexer.tokens)
+}
 
+func TestLexerString(t *testing.T) {
+	source := `"rabin"`
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	tokens = tokens[:len(tokens)-1]
+	for _, token := range tokens {
+		fmt.Println(token)
+	}
+}
+
+func TestLexerNumber(t *testing.T) {
+	source := "20.45"
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	tokens = tokens[:len(tokens)-1]
+	for _, token := range tokens {
+		fmt.Printf("%#v\n", token)
+	}
+}
+
+func TestLexerComment(t *testing.T) {
+	source := "// this should be ignored\n2+3==5"
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	tokens = tokens[:len(tokens)-1]
+	for _, token := range tokens {
+		fmt.Printf("%#v\n", token)
+	}
+}
+
+func TestLexerIdentifier(t *testing.T) {
+	source := "rabin and andy orchid"
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	tokens = tokens[:len(tokens)-1]
+	for _, token := range tokens {
+		fmt.Printf("%#v\n", token)
+	}
 }

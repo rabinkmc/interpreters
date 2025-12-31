@@ -12,27 +12,30 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Usage: ./your_program.sh tokenize|parse|evaluate <filename>")
 		os.Exit(1)
 	}
-
 	filename := os.Args[2]
-	file, err := os.Open(filename)
+	data, err := os.ReadFile(filename)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error reading file: %v\n", err)
 		os.Exit(1)
 	}
-	defer file.Close()
 
+	source := string(data)
 	COMMAND = os.Args[1]
 	rc := 0
 	switch COMMAND {
 	case "tokenize":
-		lexer := handleTokenize(file, true) // print tokens
+		lexer := NewLexer(source)
+		tokens := lexer.ScanTokens()
+		for _, token := range tokens {
+			fmt.Println(token)
+		}
 		rc = lexer.rc
 	case "parse":
-		handleParse(file)
+		handleParse(source)
 	case "evaluate":
-		handleEvaluate(file)
+		handleEvaluate(source)
 	case "run":
-		handleEvaluate(file)
+		handleEvaluate(source)
 	}
 	os.Exit(rc)
 }

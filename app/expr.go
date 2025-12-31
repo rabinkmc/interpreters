@@ -24,6 +24,7 @@ type GroupExpr struct {
 
 type LiteralExpr struct {
 	Value any
+	token Token
 }
 
 type PrintStmt struct {

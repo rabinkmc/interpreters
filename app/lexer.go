@@ -1,285 +1,250 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"io"
-	"log"
 	"os"
 	"strconv"
-	"strings"
 )
 
+type TokenType uint8
+
 type Token struct {
-	id    string
-	token string
-	value any
+	id      TokenType
+	lexeme  string
+	literal any
+	line    int
+}
+
+func (token Token) String() string {
+	value := "null"
+	switch token.literal.(type) {
+	case float64:
+		value = formatNumberToken(token.literal.(float64))
+	case string:
+		value = token.literal.(string)
+	}
+	return fmt.Sprintf("%s %s %s", TokenName(token.id), token.lexeme, value)
 }
 
 type Lexer struct {
-	tokens []Token
-	r      int // line number
-	c      int // column number
-	reader *bufio.Reader
-	line   string
-	rc     int
+	tokens  []Token
+	start   int
+	current int
+	line    int
+	source  string
+	rc      int
 }
 
-func NewLexer(reader *bufio.Reader) *Lexer {
-	return &Lexer{reader: reader}
+func NewLexer(source string) *Lexer {
+	return &Lexer{source: source, line: 1}
 }
 
 func (lexer *Lexer) Peek() byte {
-	if lexer.c+1 == len(lexer.line) {
-		return '\n'
+	if lexer.IsAtEnd() {
+		return 0
 	}
-	return lexer.line[lexer.c+1]
-}
-func (lexer *Lexer) Advance() {
-	lexer.c++
+	return lexer.source[lexer.current]
 }
 
-func (lexer *Lexer) HandleSingleToken(val byte) {
-	mapper := map[byte]string{
-		'(': "LEFT_PAREN",
-		')': "RIGHT_PAREN",
-		'{': "LEFT_BRACE",
-		'}': "RIGHT_BRACE",
-		',': "COMMA",
-		'.': "DOT",
-		'-': "MINUS",
-		'+': "PLUS",
-		';': "SEMICOLON",
-		'/': "SLASH",
-		'*': "STAR",
+func (lexer *Lexer) PeekNext() byte {
+	if lexer.IsAtEnd() {
+		return 0
 	}
-	token := Token{token: string(val), id: mapper[val]}
-	lexer.tokens = append(lexer.tokens, token)
+	if lexer.current+1 >= len(lexer.source) {
+		return 0
+	}
+	return lexer.source[lexer.current+1]
 }
-func (lexer *Lexer) PeekMatch(next byte) bool {
-	return lexer.c+1 < len(lexer.line) &&
-		lexer.line[lexer.c+1] == next
+
+func (lexer *Lexer) IsAtEnd() bool {
+	return lexer.current >= len(lexer.source)
+}
+
+func (lexer *Lexer) Advance() byte {
+	ch := lexer.source[lexer.current]
+	lexer.current++
+	return ch
+}
+
+func (lexer *Lexer) Match(expected byte) bool {
+	if lexer.IsAtEnd() {
+		return false
+	}
+	if lexer.source[lexer.current] != expected {
+		return false
+	}
+	lexer.current++
+	return true
 }
 
 func (lexer *Lexer) HandleEqualToken() {
-	if lexer.PeekMatch('=') {
-		lexer.c++
-		token := Token{token: "==", id: "EQUAL_EQUAL"}
-		lexer.tokens = append(lexer.tokens, token)
-		return
+	if lexer.Match('=') {
+		lexer.AddToken(EQUAL_EQUAL, nil)
+	} else {
+		lexer.AddToken(EQUAL, nil)
 	}
-	token := Token{token: "=", id: "EQUAL"}
-	lexer.tokens = append(lexer.tokens, token)
 }
 
 func (lexer *Lexer) HandleLessToken() {
-	var token Token
-	if lexer.PeekMatch('=') {
-		lexer.c++
-		token = Token{token: "<=", id: "LESS_EQUAL"}
+	if lexer.Match('=') {
+		lexer.AddToken(LESS_EQUAL, nil)
 	} else {
-		token = Token{token: "<", id: "LESS"}
+		lexer.AddToken(LESS, nil)
 	}
-	lexer.tokens = append(lexer.tokens, token)
 }
 
 func (lexer *Lexer) HandleGreaterToken() {
-	var token Token
-	if lexer.PeekMatch('=') {
-		lexer.c++
-		token = Token{token: ">=", id: "GREATER_EQUAL"}
+	if lexer.Match('=') {
+		lexer.AddToken(GREATER_EQUAL, nil)
 	} else {
-		token = Token{token: ">", id: "GREATER"}
+		lexer.AddToken(GREATER, nil)
 	}
-	lexer.tokens = append(lexer.tokens, token)
 }
 
 func (lexer *Lexer) HandleBangToken() {
-	var token Token
-	if lexer.PeekMatch('=') {
-		lexer.c++
-		token = Token{token: "!=", id: "BANG_EQUAL"}
+	if lexer.Match('=') {
+		lexer.AddToken(BANG_EQUAL, nil)
 	} else {
-		token = Token{token: "!", id: "BANG"}
+		lexer.AddToken(BANG, nil)
 	}
-	lexer.tokens = append(lexer.tokens, token)
+}
+
+func (lexer *Lexer) HandleSlashToken() {
+	if lexer.Match('/') {
+		for !lexer.IsAtEnd() && lexer.Peek() != '\n' {
+			lexer.current++
+		}
+	} else {
+		lexer.AddToken(SLASH, nil)
+	}
 }
 
 func (lexer *Lexer) HandleQuoteToken() {
-	var b strings.Builder
-	line := lexer.line
-	n := len(line)
-	lexer.c++
-	for lexer.c < n && line[lexer.c] != '"' {
-		b.WriteByte(line[lexer.c])
-		lexer.c++
+	for !lexer.IsAtEnd() && lexer.Peek() != '"' {
+		if lexer.Peek() == '\n' {
+			lexer.line++
+		}
+		lexer.Advance()
 	}
-	if lexer.c == n {
-		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.r+1)
+	// if we hit the end without '"' character, the strings are unterminated
+	if lexer.IsAtEnd() {
+		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.line)
 		lexer.rc = 65
 		return
 	}
-
-	val := b.String()
-	token := Token{id: "STRING", token: fmt.Sprintf(`"%s"`, val), value: val}
-	lexer.tokens = append(lexer.tokens, token)
+	lexer.Advance() // consume '"'
+	literal := lexer.source[lexer.start+1 : lexer.current-1]
+	lexer.AddToken(STRING, literal)
 }
 
 func (lexer *Lexer) HandleDigitToken() {
-	// case 1 there is no .
-	// case 2 there is a dot at the end
-	line := lexer.line
-	n := len(line)
-	var number strings.Builder
-	number.WriteByte(line[lexer.c])
-
-	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
-		lexer.c++
-		number.WriteByte(line[lexer.c])
+	for IsDigit(lexer.Peek()) {
+		lexer.Advance()
 	}
-	// no . only digits
-	if lexer.c+1 == n || line[lexer.c+1] != '.' {
-		// build a NumberToken
-		integ := number.String()
-		number.WriteByte('.')
-		number.WriteByte('0')
-
-		content := number.String()
-		value, _ := strconv.ParseFloat(content, 10)
-		token := Token{
-			id:    "NUMBER",
-			token: fmt.Sprintf("%s", integ),
-			value: value,
+	if lexer.Peek() == '.' && IsDigit(lexer.PeekNext()) {
+		lexer.Advance()
+		for IsDigit(lexer.Peek()) {
+			lexer.Advance()
 		}
-		lexer.tokens = append(lexer.tokens, token)
-		return
 	}
-	lexer.c++
-	// now the token is .
-	if lexer.c+1 < n && !IsDigit(line[lexer.c+1]) {
-		lexer.c--
-		integ := number.String()
-		number.WriteByte('.')
-		number.WriteByte('0')
-
-		value, _ := strconv.ParseFloat(number.String(), 10)
-		token := Token{
-			id:    "NUMBER",
-			token: fmt.Sprintf("%s", integ),
-			value: value,
-		}
-		lexer.tokens = append(lexer.tokens, token)
-		return
-	}
-	number.WriteByte(line[lexer.c]) // should be .
-	for lexer.c+1 < n && IsDigit(line[lexer.c+1]) {
-		lexer.c++
-		number.WriteByte(line[lexer.c])
-	}
-	content := number.String()
-	content = strings.TrimRight(content, "0")
-	if content[len(content)-1] == '.' {
-		content = content + "0"
-	}
-
-	value, _ := strconv.ParseFloat(number.String(), 10)
-	token := Token{
-		id:    "NUMBER",
-		token: fmt.Sprintf("%s", number.String()),
-		value: value,
-	}
-	lexer.tokens = append(lexer.tokens, token)
+	number := lexer.source[lexer.start:lexer.current]
+	literal, _ := strconv.ParseFloat(number, 64)
+	lexer.AddToken(NUMBER, literal)
 }
 
 func (lexer *Lexer) HandleIdentifier() {
-	var b strings.Builder
-	b.WriteByte(lexer.line[lexer.c])
 	for IsAlphaNumeric(lexer.Peek()) {
-		b.WriteByte(lexer.Peek())
 		lexer.Advance()
 	}
-	token_val := ReservedWords(b.String())
-	if token_val != nil {
-		lexer.tokens = append(lexer.tokens, *token_val)
-		return
+	if token, exists := RESERVED_WORDS[lexer.source[lexer.start:lexer.current]]; exists {
+		token.line = lexer.line
+		lexer.tokens = append(lexer.tokens, token)
+	} else {
+		lexer.AddToken(IDENTIFIER, nil)
 	}
+}
+
+func (lexer *Lexer) AddToken(id TokenType, literal any) {
+	text := lexer.source[lexer.start:lexer.current]
 	token := Token{
-		id:    "IDENTIFIER",
-		token: fmt.Sprintf("%s", b.String()),
+		line:    lexer.line,
+		id:      id,
+		lexeme:  text,
+		literal: literal,
 	}
 	lexer.tokens = append(lexer.tokens, token)
 }
 
-func (lexer *Lexer) PrintCurrentToken() {
-	token := lexer.tokens[len(lexer.tokens)-1]
-	value := "null"
-	switch token.value.(type) {
-	case float64:
-		value = formatNumberToken(token.value.(float64))
-	case string:
-		value = token.value.(string)
+func (lexer *Lexer) ScanToken() {
+	ch := lexer.Advance()
+	switch ch {
+	case '(':
+		lexer.AddToken(LEFT_PAREN, nil)
+	case ')':
+		lexer.AddToken(RIGHT_PAREN, nil)
+	case '{':
+		lexer.AddToken(LEFT_BRACE, nil)
+	case '}':
+		lexer.AddToken(RIGHT_BRACE, nil)
+	case ',':
+		lexer.AddToken(COMMA, nil)
+	case '.':
+		lexer.AddToken(DOT, nil)
+	case '-':
+		lexer.AddToken(MINUS, nil)
+	case '+':
+		lexer.AddToken(PLUS, nil)
+	case ';':
+		lexer.AddToken(SEMICOLON, nil)
+	case '*':
+		lexer.AddToken(STAR, nil)
+	case '=':
+		lexer.HandleEqualToken()
+	case '!':
+		lexer.HandleBangToken()
+	case '<':
+		lexer.HandleLessToken()
+	case '>':
+		lexer.HandleGreaterToken()
+	case '/':
+		lexer.HandleSlashToken()
+	case '\r':
+	case '\t':
+	case ' ':
+	case '\n':
+		lexer.line++
+	case '"':
+		lexer.HandleQuoteToken()
+	default:
+		if IsDigit(ch) {
+			lexer.HandleDigitToken()
+		} else if IsAlpha(ch) {
+			lexer.HandleIdentifier()
+		} else {
+			fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.line, ch)
+			lexer.rc = 65
+		}
 	}
-	fmt.Printf("%s %s %s\n", token.id, token.token, value)
 }
 
-func (lexer *Lexer) HandleComment() {
-	idx := strings.Index(lexer.line[lexer.c:], "\n")
-	lexer.c = lexer.c + idx
+func (lexer *Lexer) ScanTokens() []Token {
+	for !lexer.IsAtEnd() {
+		lexer.start = lexer.current
+		lexer.ScanToken()
+	}
+	token := Token{
+		line:    lexer.line,
+		id:      EOF,
+		literal: nil,
+	}
+	lexer.tokens = append(lexer.tokens, token)
+	return lexer.tokens
 }
 
-func handleTokenize(file io.Reader, print_token bool) *Lexer {
-	reader := bufio.NewReader(file)
-	lexer := NewLexer(reader)
-	var err error
-	for {
-		lexer.line, err = reader.ReadString(';')
-		if err != nil && err != io.EOF {
-			log.Fatal(err)
-		}
-		lexer.c = 0
-		line_size := len(lexer.line)
-		prev_size := len(lexer.tokens)
-		for lexer.c < line_size {
-			prev_size = len(lexer.tokens)
-			ch := lexer.line[lexer.c]
-			switch {
-			case lexer.c+1 < line_size && lexer.line[lexer.c:lexer.c+2] == "//":
-				lexer.HandleComment()
-			case IsWhiteSpace(ch):
-			case IsSingleToken(ch):
-				lexer.HandleSingleToken(ch)
-			case ch == '=':
-				lexer.HandleEqualToken()
-			case ch == '!':
-				lexer.HandleBangToken()
-			case ch == '<':
-				lexer.HandleLessToken()
-			case ch == '>':
-				lexer.HandleGreaterToken()
-			case ch == '"':
-				lexer.HandleQuoteToken()
-			case IsDigit(ch):
-				lexer.HandleDigitToken()
-			case IsAlpha(ch):
-				lexer.HandleIdentifier()
-			default:
-				fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.r+1, ch)
-				lexer.rc = 65
-			}
-			if print_token && prev_size != len(lexer.tokens) {
-				lexer.PrintCurrentToken()
-			}
-			lexer.c++
-			prev_size = len(lexer.tokens)
-		}
-		if err == io.EOF {
-			lexer.tokens = append(lexer.tokens, Token{id: "EOF", token: "eof"})
-			if print_token {
-				fmt.Printf("EOF  null\n")
-			}
-			break
-		}
-		lexer.r++
+func handleTokenize(source string) {
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
+	for _, token := range tokens {
+		fmt.Println(token)
 	}
-	return lexer
 }

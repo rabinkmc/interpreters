@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"os"
 )
 
@@ -20,11 +19,6 @@ func (e *SematicError) Error() string {
 	)
 }
 
-const (
-	PLUS  = "+"
-	MINUS = "-"
-)
-
 func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	left := expr.Left.accept(e)
 	right := expr.Right.accept(e)
@@ -35,7 +29,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	if l, ok := left.(string); ok {
 		if r, ok := right.(string); ok {
 			switch expr.Operator {
-			case PLUS:
+			case "+":
 				return l + r
 			case "!=":
 				return l != r
@@ -57,9 +51,9 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	if l, ok := left.(float64); ok {
 		if r, ok := right.(float64); ok {
 			switch expr.Operator {
-			case PLUS:
+			case "+":
 				return l + r
-			case MINUS:
+			case "-":
 				return l - r
 			case "*":
 				return l * r
@@ -158,12 +152,13 @@ func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
 	PrintValue(value)
 }
 
-func handleEvaluate(file io.Reader) {
-	lexer := handleTokenize(file, false)
+func handleEvaluate(source string) {
+	lexer := NewLexer(source)
+	tokens := lexer.ScanTokens()
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	stmts, err := BuildSyntaxTree(lexer.tokens)
+	stmts, err := BuildSyntaxTree(tokens)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
