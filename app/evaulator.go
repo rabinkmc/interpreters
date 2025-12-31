@@ -88,6 +88,17 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			return err
 		}
 	}
+	if l, ok := left.(bool); ok {
+		if r, ok := right.(bool); ok {
+			switch expr.Operator {
+			case "!=":
+				return l != r
+			case "==":
+				return l == r
+			}
+			return err
+		}
+	}
 	return err
 }
 

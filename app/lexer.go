@@ -227,7 +227,7 @@ func handleTokenize(file io.Reader, print_token bool) *Lexer {
 	lexer := NewLexer(reader)
 	var err error
 	for {
-		lexer.line, err = reader.ReadString('\n')
+		lexer.line, err = reader.ReadString(';')
 		if err != nil && err != io.EOF {
 			log.Fatal(err)
 		}
