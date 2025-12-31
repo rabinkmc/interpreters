@@ -239,7 +239,8 @@ func handleTokenize(file io.Reader, print_token bool) *Lexer {
 			ch := lexer.line[lexer.c]
 			switch {
 			case lexer.c+1 < line_size && lexer.line[lexer.c:lexer.c+2] == "//":
-				lexer.c = line_size
+				idx := strings.Index(lexer.line, "\n")
+				lexer.c = idx
 			case IsWhiteSpace(ch):
 			case IsSingleToken(ch):
 				lexer.HandleSingleToken(ch)
