@@ -222,6 +222,11 @@ func (lexer *Lexer) PrintCurrentToken() {
 	fmt.Printf("%s %s %s\n", token.id, token.token, value)
 }
 
+func (lexer *Lexer) HandleComment() {
+	idx := strings.Index(lexer.line[lexer.c:], "\n")
+	lexer.c = lexer.c + idx
+}
+
 func handleTokenize(file io.Reader, print_token bool) *Lexer {
 	reader := bufio.NewReader(file)
 	lexer := NewLexer(reader)
@@ -239,8 +244,7 @@ func handleTokenize(file io.Reader, print_token bool) *Lexer {
 			ch := lexer.line[lexer.c]
 			switch {
 			case lexer.c+1 < line_size && lexer.line[lexer.c:lexer.c+2] == "//":
-				idx := strings.Index(lexer.line, "\n")
-				lexer.c = idx
+				lexer.HandleComment()
 			case IsWhiteSpace(ch):
 			case IsSingleToken(ch):
 				lexer.HandleSingleToken(ch)
