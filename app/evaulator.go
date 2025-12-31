@@ -8,10 +8,6 @@ import (
 
 type Evaluator struct{}
 
-func (e *Evaluator) Evaluate(expr Expr) any {
-	return expr.accept(e)
-}
-
 type SematicError struct {
 	Line    int
 	Message string
@@ -30,8 +26,8 @@ const (
 )
 
 func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
-	left := e.Evaluate(expr.Left)
-	right := e.Evaluate(expr.Right)
+	left := expr.Left.accept(e)
+	right := expr.Right.accept(e)
 	err := &SematicError{
 		Line:    1,
 		Message: "Operands must be numbers.",
@@ -96,7 +92,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 }
 
 func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
-	inner := e.Evaluate(expr.Expr)
+	inner := expr.Expr.accept(e)
 	err := &SematicError{
 		Line:    1,
 		Message: "Operand must be a number.",
@@ -131,7 +127,7 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 }
 
 func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
-	inner := e.Evaluate(expr.Expr[0])
+	inner := expr.Expr[0].accept(e)
 	return inner
 }
 
@@ -139,30 +135,26 @@ func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
 	return expr.Value
 }
 
+func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {
+	value := stmt.expr.accept(p)
+	if COMMAND == "evaluate" {
+		PrintValue(value)
+	}
+}
+
+func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
+	value := stmt.expr.accept(p)
+	PrintValue(value)
+}
+
 func handleEvaluate(file io.Reader) {
 	lexer := handleTokenize(file, false)
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	expr, err := BuildSyntaxTree(lexer.tokens)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "%v\n", err)
-		os.Exit(65)
-	}
-
-	evaluator := Evaluator{}
-	value := evaluator.Evaluate(expr)
-	switch value.(type) {
-	case *SematicError:
-		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
-		os.Exit(70)
-	case bool:
-		fmt.Println(value)
-	case string:
-		fmt.Println(value)
-	case float64:
-		fmt.Println(evalNumber(value.(float64)))
-	case nil:
-		fmt.Println("nil")
+	stmts := BuildSyntaxTree(lexer.tokens)
+	evaluator := &Evaluator{}
+	for _, stmt := range stmts {
+		stmt.accept(evaluator)
 	}
 }

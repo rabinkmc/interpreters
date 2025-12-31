@@ -8,5 +8,7 @@ parse: app
 	./app parse test.lox
 eval: app
 	./app evaluate test.lox
+run: app
+	./app run test.lox
 clean:
 	rm -f app

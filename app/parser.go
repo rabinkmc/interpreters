@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"os"
 )
 
 type Parser struct {
@@ -179,29 +181,73 @@ func (p *Parser) Consume(tokenType string, msg string) error {
 		p.Advance()
 		return nil
 	}
+	token := ""
+	switch tokenType {
+	case "RIGHT_PAREN":
+		token = ")"
+	case "SEMICOLON":
+		token = ";"
+	}
 	return &ParseError{
 		Line:    1,
-		Token:   ")",
-		Message: "Right paren not found",
+		Token:   token,
+		Message: msg,
 	}
 }
 
-func (p *Parser) Parse() (Expr, error) {
-	exprs := []Expr{}
+func (p *Parser) Parse() []Stmt {
+	statements := []Stmt{}
 	for !p.IsAtEnd() {
-		expr, err := p.Expression()
-		if err != nil {
-			return nil, err
-		}
-		exprs = append(exprs, expr)
+		statements = append(statements, p.Statement())
 	}
-	if len(exprs) == 1 {
-		return exprs[0], nil
-	}
-	return GroupExpr{Expr: exprs}, nil
+	return statements
 }
 
-func BuildSyntaxTree(tokens []Token) (Expr, error) {
+func (p *Parser) Statement() Stmt {
+	if p.Match("PRINT") {
+		return p.PrintStatement()
+	}
+	return p.ExpressionStatement()
+
+}
+
+func (p *Parser) PrintStatement() Stmt {
+	expr, _ := p.Expression()
+	err := p.Consume("SEMICOLON", "Expect ';' after expression.")
+	if COMMAND == "run" {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%v\n", err)
+			os.Exit(65)
+		}
+	}
+	return PrintStmt{expr}
+}
+
+func (p *Parser) ExpressionStatement() Stmt {
+	expr, _ := p.Expression()
+	err := p.Consume("SEMICOLON", "Expect ';' after expression.")
+	if COMMAND == "run" {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%v\n", err)
+			os.Exit(65)
+		}
+	}
+	return ExpressionStmt{expr}
+}
+
+func BuildSyntaxTree(tokens []Token) []Stmt {
 	parser := Parser{tokens: tokens}
 	return parser.Parse()
+}
+
+func handleParse(file io.Reader) {
+	lexer := handleTokenize(file, false)
+	if lexer.rc != 0 {
+		os.Exit(65)
+	}
+	statements := BuildSyntaxTree(lexer.tokens)
+	printer := &AstPrinter{}
+	for _, statement := range statements {
+		statement.accept(printer)
+	}
 }

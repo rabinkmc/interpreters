@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"os"
 	"strconv"
 )
 
@@ -69,4 +71,20 @@ func formatNumberToken(v float64) string {
 
 func evalNumber(v float64) string {
 	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func PrintValue(value any) {
+	switch value.(type) {
+	case *SematicError:
+		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
+		os.Exit(70)
+	case bool:
+		fmt.Println(value)
+	case string:
+		fmt.Println(value)
+	case float64:
+		fmt.Println(evalNumber(value.(float64)))
+	case nil:
+		fmt.Println("nil")
+	}
 }

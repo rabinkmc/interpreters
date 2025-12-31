@@ -5,25 +5,25 @@ import (
 	"strings"
 )
 
-type Printer struct{}
+type AstPrinter struct{}
 
-func (p *Printer) String(expr Expr) string {
+func (p *AstPrinter) String(expr Expr) string {
 	return expr.accept(p).(string)
 }
 
-func (p *Printer) visitBinaryExpr(expr BinaryExpr) any {
+func (p *AstPrinter) visitBinaryExpr(expr BinaryExpr) any {
 	return p.parenthesize(expr.Operator, expr.Left, expr.Right)
 }
 
-func (p *Printer) visitUnaryExpr(expr UnaryExpr) any {
+func (p *AstPrinter) visitUnaryExpr(expr UnaryExpr) any {
 	return p.parenthesize(expr.Operator, expr.Expr)
 }
 
-func (p *Printer) visitGroupExpr(expr GroupExpr) any {
+func (p *AstPrinter) visitGroupExpr(expr GroupExpr) any {
 	return p.parenthesize("group", expr.Expr...)
 }
 
-func (p *Printer) visitLiteralExpr(expr LiteralExpr) any {
+func (p *AstPrinter) visitLiteralExpr(expr LiteralExpr) any {
 	switch v := expr.Value.(type) {
 	case nil:
 		return "nil"
@@ -41,7 +41,7 @@ func (p *Printer) visitLiteralExpr(expr LiteralExpr) any {
 	}
 }
 
-func (p *Printer) parenthesize(name string, exprs ...Expr) string {
+func (p *AstPrinter) parenthesize(name string, exprs ...Expr) string {
 	var b strings.Builder
 	b.WriteString("(")
 	b.WriteString(name)
@@ -52,4 +52,14 @@ func (p *Printer) parenthesize(name string, exprs ...Expr) string {
 	}
 	b.WriteString(")")
 	return b.String()
+}
+
+func (p *AstPrinter) visitExpressionStmt(stmt ExpressionStmt) {
+	value := stmt.expr.accept(p).(string)
+	fmt.Println(value)
+}
+
+func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
+	value := "print " + stmt.expr.accept(p).(string)
+	fmt.Println(value)
 }

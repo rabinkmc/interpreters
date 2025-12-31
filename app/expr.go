@@ -3,6 +3,9 @@ package main
 type Expr interface {
 	accept(Visitor) any
 }
+type Stmt interface {
+	accept(Visitor)
+}
 
 type BinaryExpr struct {
 	Left     Expr
@@ -23,6 +26,13 @@ type LiteralExpr struct {
 	Value any
 }
 
+type PrintStmt struct {
+	expr Expr
+}
+type ExpressionStmt struct {
+	expr Expr
+}
+
 func (expr LiteralExpr) accept(visitor Visitor) any {
 	return visitor.visitLiteralExpr(expr)
 }
@@ -39,9 +49,19 @@ func (expr GroupExpr) accept(visitor Visitor) any {
 	return visitor.visitGroupExpr(expr)
 }
 
+func (p PrintStmt) accept(visitor Visitor) {
+	visitor.visitPrintStmt(p)
+}
+
+func (p ExpressionStmt) accept(visitor Visitor) {
+	visitor.visitExpressionStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(BinaryExpr) any
 	visitGroupExpr(GroupExpr) any
 	visitUnaryExpr(UnaryExpr) any
 	visitLiteralExpr(LiteralExpr) any
+	visitPrintStmt(PrintStmt)
+	visitExpressionStmt(ExpressionStmt)
 }

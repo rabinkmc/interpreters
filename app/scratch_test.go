@@ -11,7 +11,7 @@ func TestExpr(t *testing.T) {
 		Right:    GroupExpr{Expr: []Expr{LiteralExpr{"45.67"}}},
 		Operator: "*",
 	}
-	printer := Printer{}
+	printer := AstPrinter{}
 	fmt.Println(printer.String(binary))
 
 }
