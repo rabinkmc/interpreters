@@ -152,7 +152,11 @@ func handleEvaluate(file io.Reader) {
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	stmts := BuildSyntaxTree(lexer.tokens)
+	stmts, err := BuildSyntaxTree(lexer.tokens)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(65)
+	}
 	evaluator := &Evaluator{}
 	for _, stmt := range stmts {
 		stmt.accept(evaluator)

@@ -195,47 +195,63 @@ func (p *Parser) Consume(tokenType string, msg string) error {
 	}
 }
 
-func (p *Parser) Parse() []Stmt {
+func (p *Parser) Parse() ([]Stmt, error) {
 	statements := []Stmt{}
 	for !p.IsAtEnd() {
-		statements = append(statements, p.Statement())
+		stmt, err := p.Statement()
+		if err != nil {
+			return nil, err
+		}
+		statements = append(statements, stmt)
 	}
-	return statements
+	return statements, nil
 }
 
-func (p *Parser) Statement() Stmt {
+func (p *Parser) Statement() (Stmt, error) {
 	if p.Match("PRINT") {
-		return p.PrintStatement()
+		stmt, err := p.PrintStatement()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
 	}
-	return p.ExpressionStatement()
+	stmt, err := p.ExpressionStatement()
+	if err != nil {
+		return nil, err
+	}
+	return stmt, nil
 
 }
 
-func (p *Parser) PrintStatement() Stmt {
-	expr, _ := p.Expression()
-	err := p.Consume("SEMICOLON", "Expect ';' after expression.")
+func (p *Parser) PrintStatement() (Stmt, error) {
+	expr, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume("SEMICOLON", "Expect ';' after expression.")
 	if COMMAND == "run" {
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			os.Exit(65)
+			return nil, err
 		}
 	}
-	return PrintStmt{expr}
+	return PrintStmt{expr}, nil
 }
 
-func (p *Parser) ExpressionStatement() Stmt {
-	expr, _ := p.Expression()
-	err := p.Consume("SEMICOLON", "Expect ';' after expression.")
+func (p *Parser) ExpressionStatement() (Stmt, error) {
+	expr, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume("SEMICOLON", "Expect ';' after expression.")
 	if COMMAND == "run" {
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%v\n", err)
-			os.Exit(65)
+			return nil, err
 		}
 	}
-	return ExpressionStmt{expr}
+	return ExpressionStmt{expr}, nil
 }
 
-func BuildSyntaxTree(tokens []Token) []Stmt {
+func BuildSyntaxTree(tokens []Token) ([]Stmt, error) {
 	parser := Parser{tokens: tokens}
 	return parser.Parse()
 }
@@ -245,7 +261,11 @@ func handleParse(file io.Reader) {
 	if lexer.rc != 0 {
 		os.Exit(65)
 	}
-	statements := BuildSyntaxTree(lexer.tokens)
+	statements, err := BuildSyntaxTree(lexer.tokens)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(65)
+	}
 	printer := &AstPrinter{}
 	for _, statement := range statements {
 		statement.accept(printer)

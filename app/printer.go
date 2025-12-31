@@ -60,6 +60,6 @@ func (p *AstPrinter) visitExpressionStmt(stmt ExpressionStmt) {
 }
 
 func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
-	value := "print " + stmt.expr.accept(p).(string)
+	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
 }
