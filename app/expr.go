@@ -10,12 +10,12 @@ type Stmt interface {
 type BinaryExpr struct {
 	Left     Expr
 	Right    Expr
-	Operator string
+	Operator Token
 }
 
 type UnaryExpr struct {
 	Expr     Expr
-	Operator string
+	Operator Token
 }
 
 type GroupExpr struct {

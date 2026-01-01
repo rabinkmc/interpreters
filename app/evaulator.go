@@ -23,12 +23,12 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	left := expr.Left.accept(e)
 	right := expr.Right.accept(e)
 	err := &SematicError{
-		Line:    1,
+		Line:    expr.Operator.line,
 		Message: "Operands must be numbers.",
 	}
 	if l, ok := left.(string); ok {
 		if r, ok := right.(string); ok {
-			switch expr.Operator {
+			switch expr.Operator.lexeme {
 			case "+":
 				return l + r
 			case "!=":
@@ -39,18 +39,21 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 				return err
 			}
 		} else {
-			switch expr.Operator {
+			switch expr.Operator.lexeme {
 			case "!=":
 				return true
 			case "==":
 				return false
+			case "+":
+				err.Message = "Operands must be two numbers or two strings."
+				return err
 			}
 			return err
 		}
 	}
 	if l, ok := left.(float64); ok {
 		if r, ok := right.(float64); ok {
-			switch expr.Operator {
+			switch expr.Operator.lexeme {
 			case "+":
 				return l + r
 			case "-":
@@ -73,18 +76,21 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 				return l != r
 			}
 		} else {
-			switch expr.Operator {
+			switch expr.Operator.lexeme {
 			case "!=":
 				return true
 			case "==":
 				return false
+			case "+":
+				err.Message = "Operands must be two numbers or two strings."
+				return err
 			}
 			return err
 		}
 	}
 	if l, ok := left.(bool); ok {
 		if r, ok := right.(bool); ok {
-			switch expr.Operator {
+			switch expr.Operator.lexeme {
 			case "!=":
 				return l != r
 			case "==":
@@ -99,12 +105,12 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 	inner := expr.Expr.accept(e)
 	err := &SematicError{
-		Line:    1,
+		Line:    expr.Operator.line,
 		Message: "Operand must be a number.",
 	}
 	switch inner.(type) {
 	case float64:
-		switch expr.Operator {
+		switch expr.Operator.lexeme {
 		case "-":
 			return -1 * inner.(float64)
 		case "!":
@@ -114,14 +120,14 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 			return false
 		}
 	case bool:
-		switch expr.Operator {
+		switch expr.Operator.lexeme {
 		case "-":
 			return err
 		case "!":
 			return !inner.(bool)
 		}
 	case nil:
-		switch expr.Operator {
+		switch expr.Operator.lexeme {
 		case "-":
 			return err
 		case "!":
@@ -142,6 +148,11 @@ func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
 
 func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {
 	value := stmt.expr.accept(p)
+	switch value.(type) {
+	case *SematicError:
+		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
+		os.Exit(70)
+	}
 	if COMMAND == "evaluate" {
 		PrintValue(value)
 	}
@@ -149,6 +160,11 @@ func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {
 
 func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
 	value := stmt.expr.accept(p)
+	switch value.(type) {
+	case *SematicError:
+		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
+		os.Exit(70)
+	}
 	PrintValue(value)
 }
 

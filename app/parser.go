@@ -70,7 +70,7 @@ func (p *Parser) Equality() (Expr, error) {
 	}
 
 	for p.Match(BANG_EQUAL, EQUAL_EQUAL) {
-		operator := p.Previous().lexeme
+		operator := p.Previous()
 		right, err := p.Comparison()
 		if err != nil {
 			return nil, err
@@ -86,7 +86,7 @@ func (p *Parser) Comparison() (Expr, error) {
 		return nil, err
 	}
 	for p.Match(GREATER, GREATER_EQUAL, LESS, LESS_EQUAL) {
-		operator := p.Previous().lexeme
+		operator := p.Previous()
 		right, err := p.Term()
 		if err != nil {
 			return nil, err
@@ -102,7 +102,7 @@ func (p *Parser) Term() (Expr, error) {
 		return nil, err
 	}
 	for p.Match(MINUS, PLUS) {
-		operator := p.Previous().lexeme
+		operator := p.Previous()
 		right, err := p.Factor()
 		if err != nil {
 			return nil, err
@@ -118,7 +118,7 @@ func (p *Parser) Factor() (Expr, error) {
 		return nil, err
 	}
 	for p.Match(SLASH, STAR) {
-		operator := p.Previous().lexeme
+		operator := p.Previous()
 		right, err := p.Unary()
 		if err != nil {
 			return nil, err
@@ -130,7 +130,7 @@ func (p *Parser) Factor() (Expr, error) {
 
 func (p *Parser) Unary() (Expr, error) {
 	if p.Match(BANG, MINUS) {
-		operator := p.Previous().lexeme
+		operator := p.Previous()
 		expr, err := p.Unary()
 		if err != nil {
 			return nil, err

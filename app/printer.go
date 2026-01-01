@@ -12,11 +12,11 @@ func (p *AstPrinter) String(expr Expr) string {
 }
 
 func (p *AstPrinter) visitBinaryExpr(expr BinaryExpr) any {
-	return p.parenthesize(expr.Operator, expr.Left, expr.Right)
+	return p.parenthesize(expr.Operator.lexeme, expr.Left, expr.Right)
 }
 
 func (p *AstPrinter) visitUnaryExpr(expr UnaryExpr) any {
-	return p.parenthesize(expr.Operator, expr.Expr)
+	return p.parenthesize(expr.Operator.lexeme, expr.Expr)
 }
 
 func (p *AstPrinter) visitGroupExpr(expr GroupExpr) any {
