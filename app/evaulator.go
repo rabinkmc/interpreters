@@ -147,7 +147,7 @@ func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
 }
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
-	return expr.Value
+	return expr.token.literal
 }
 
 func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {

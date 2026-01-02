@@ -157,17 +157,8 @@ func (p *Parser) Unary() (Expr, error) {
 }
 
 func (p *Parser) Primary() (Expr, error) {
-	if p.Match(FALSE) {
-		return LiteralExpr{false, p.Previous()}, nil
-	}
-	if p.Match(TRUE) {
-		return LiteralExpr{true, p.Previous()}, nil
-	}
-	if p.Match(NIL) {
-		return LiteralExpr{nil, p.Previous()}, nil
-	}
-	if p.Match(NUMBER, STRING) {
-		return LiteralExpr{p.Previous().literal, p.Previous()}, nil
+	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
+		return LiteralExpr{p.Previous()}, nil
 	}
 	if p.Match(LEFT_PAREN) {
 		exprs := []Expr{}

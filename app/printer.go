@@ -24,7 +24,7 @@ func (p *AstPrinter) visitGroupExpr(expr GroupExpr) any {
 }
 
 func (p *AstPrinter) visitLiteralExpr(expr LiteralExpr) any {
-	switch v := expr.Value.(type) {
+	switch v := expr.token.literal.(type) {
 	case nil:
 		return "nil"
 	case bool:

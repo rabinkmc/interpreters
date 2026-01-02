@@ -23,7 +23,6 @@ type GroupExpr struct {
 }
 
 type LiteralExpr struct {
-	Value any
 	token Token
 }
 
