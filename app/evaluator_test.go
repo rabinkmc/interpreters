@@ -122,5 +122,12 @@ func TestVar5(t *testing.T) {
 print !true
 `
 	handleEvaluate(source)
+}
 
+func TestVar6(t *testing.T) {
+	source := `
+var a=3;
+print a + b;
+`
+	handleEvaluate(source)
 }

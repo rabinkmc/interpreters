@@ -23,7 +23,15 @@ func (e *SematicError) Error() string {
 
 func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	left := expr.Left.accept(e)
+	switch left.(type) {
+	case *SematicError:
+		return left
+	}
 	right := expr.Right.accept(e)
+	switch right.(type) {
+	case *SematicError:
+		return right
+	}
 	err := &SematicError{
 		Line:    expr.Operator.line,
 		Message: "Operands must be numbers.",
@@ -115,6 +123,8 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 		Message: "Operand must be a number.",
 	}
 	switch inner.(type) {
+	case *SematicError:
+		return inner
 	case float64:
 		switch expr.Operator.lexeme {
 		case "-":
@@ -150,7 +160,14 @@ func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
 	if expr.token.id == IDENTIFIER {
-		value, _ := e.globals[expr.token.lexeme]
+		value, exists := e.globals[expr.token.lexeme]
+		if !exists {
+			return &SematicError{
+				Line:    expr.token.line,
+				Message: fmt.Sprintf("Undefined variable '%s'.", expr.token.lexeme),
+			}
+
+		}
 		return value
 	}
 	return expr.token.literal
