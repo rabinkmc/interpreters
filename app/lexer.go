@@ -23,7 +23,12 @@ func (token Token) String() string {
 	case string:
 		value = token.literal.(string)
 	}
-	return fmt.Sprintf("%s %s %s", TokenName(token.id), token.lexeme, value)
+	return fmt.Sprintf(
+		"%s %s %s",
+		TokenName(token.id),
+		token.lexeme,
+		value,
+	)
 }
 
 type Lexer struct {
@@ -128,7 +133,11 @@ func (lexer *Lexer) HandleQuoteToken() {
 	}
 	// if we hit the end without '"' character, the strings are unterminated
 	if lexer.IsAtEnd() {
-		fmt.Fprintf(os.Stderr, "[line %d] Error: Unterminated string.\n", lexer.line)
+		fmt.Fprintf(
+			os.Stderr,
+			"[line %d] Error: Unterminated string.\n",
+			lexer.line,
+		)
 		lexer.rc = 65
 		return
 	}
@@ -156,7 +165,8 @@ func (lexer *Lexer) HandleIdentifier() {
 	for IsAlphaNumeric(lexer.Peek()) {
 		lexer.Advance()
 	}
-	if token, exists := RESERVED_WORDS[lexer.source[lexer.start:lexer.current]]; exists {
+	token, exists := RESERVED_WORDS[lexer.source[lexer.start:lexer.current]]
+	if exists {
 		token.line = lexer.line
 		lexer.tokens = append(lexer.tokens, token)
 	} else {
@@ -221,7 +231,11 @@ func (lexer *Lexer) ScanToken() {
 		} else if IsAlpha(ch) {
 			lexer.HandleIdentifier()
 		} else {
-			fmt.Fprintf(os.Stderr, "[line %d] Error: Unexpected character: %c\n", lexer.line, ch)
+			fmt.Fprintf(
+				os.Stderr,
+				"[line %d] Error: Unexpected character: %c\n",
+				lexer.line, ch,
+			)
 			lexer.rc = 65
 		}
 	}

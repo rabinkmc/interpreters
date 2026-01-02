@@ -45,8 +45,10 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			case "+":
-				err.Message = "Operands must be two numbers or two strings."
-				return err
+				return &SematicError{
+					Line:    expr.Operator.line,
+					Message: "Operands must be two numbers or two strings.",
+				}
 			}
 			return err
 		}
@@ -82,8 +84,10 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 			case "==":
 				return false
 			case "+":
-				err.Message = "Operands must be two numbers or two strings."
-				return err
+				return &SematicError{
+					Line:    expr.Operator.line,
+					Message: "Operands must be two numbers or two strings.",
+				}
 			}
 			return err
 		}

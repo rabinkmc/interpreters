@@ -75,7 +75,11 @@ func (p *Parser) Equality() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+		expr = BinaryExpr{
+			Left:     expr,
+			Operator: operator,
+			Right:    right,
+		}
 	}
 	return expr, nil
 }
@@ -91,7 +95,11 @@ func (p *Parser) Comparison() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+		expr = BinaryExpr{
+			Left:     expr,
+			Operator: operator,
+			Right:    right,
+		}
 	}
 	return expr, nil
 }
@@ -107,7 +115,11 @@ func (p *Parser) Term() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+		expr = BinaryExpr{
+			Left:     expr,
+			Operator: operator,
+			Right:    right,
+		}
 	}
 	return expr, nil
 }
@@ -123,7 +135,11 @@ func (p *Parser) Factor() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{Left: expr, Operator: operator, Right: right}
+		expr = BinaryExpr{
+			Left:     expr,
+			Operator: operator,
+			Right:    right,
+		}
 	}
 	return expr, nil
 }
