@@ -157,7 +157,7 @@ func (p *Parser) Unary() (Expr, error) {
 }
 
 func (p *Parser) Primary() (Expr, error) {
-	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
+	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING, IDENTIFIER) {
 		return LiteralExpr{p.Previous()}, nil
 	}
 	if p.Match(LEFT_PAREN) {
@@ -221,6 +221,14 @@ func (p *Parser) Statement() (Stmt, error) {
 		}
 		return stmt, nil
 	}
+	if p.Match(VAR) {
+		stmt, err := p.DeclarationStatement()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+
+	}
 	stmt, err := p.ExpressionStatement()
 	if err != nil {
 		return nil, err
@@ -241,6 +249,32 @@ func (p *Parser) PrintStatement() (Stmt, error) {
 		}
 	}
 	return PrintStmt{expr}, nil
+}
+
+func (p *Parser) DeclarationStatement() (Stmt, error) {
+	err := p.Consume(IDENTIFIER, "Expect identifier after var")
+	if err != nil {
+		return nil, err
+	}
+	identifier := p.Previous().lexeme
+	var expr Expr
+	if p.Match(EQUAL) {
+		expr, err = p.Expression()
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		nil_token, _ := RESERVED_WORDS["nil"]
+		expr = LiteralExpr{nil_token}
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
+	if err != nil {
+		return nil, err
+	}
+	return DeclarationStmt{
+		identifier: identifier,
+		expr:       expr,
+	}, nil
 }
 
 func (p *Parser) ExpressionStatement() (Stmt, error) {

@@ -63,3 +63,8 @@ func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
 	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
 }
+
+func (p *AstPrinter) visitDeclarationStmt(stmt DeclarationStmt) {
+	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
+	fmt.Println(value)
+}

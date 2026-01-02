@@ -5,7 +5,9 @@ import (
 	"os"
 )
 
-type Evaluator struct{}
+type Evaluator struct {
+	globals map[string]any
+}
 
 type SematicError struct {
 	Line    int
@@ -147,6 +149,10 @@ func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
 }
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
+	if expr.token.id == IDENTIFIER {
+		value, _ := e.globals[expr.token.lexeme]
+		return value
+	}
 	return expr.token.literal
 }
 
@@ -172,6 +178,17 @@ func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
 	PrintValue(value)
 }
 
+func (p *Evaluator) visitDeclarationStmt(stmt DeclarationStmt) {
+	identifier := stmt.identifier
+	value := stmt.expr.accept(p)
+	switch value.(type) {
+	case *SematicError:
+		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
+		os.Exit(70)
+	}
+	p.globals[identifier] = value
+}
+
 func handleEvaluate(source string) {
 	lexer := NewLexer(source)
 	tokens := lexer.ScanTokens()
@@ -183,7 +200,7 @@ func handleEvaluate(source string) {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
 	}
-	evaluator := &Evaluator{}
+	evaluator := &Evaluator{globals: make(map[string]any)}
 	for _, stmt := range stmts {
 		stmt.accept(evaluator)
 	}

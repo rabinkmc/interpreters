@@ -77,3 +77,39 @@ print false * (18 + 84);
 `
 	handleEvaluate(source)
 }
+
+func TestVar1(t *testing.T) {
+	source := `
+var world = 10;
+print world;
+`
+	handleEvaluate(source)
+}
+
+func TestVar2(t *testing.T) {
+	source := `
+var bar = 99;
+var foo = 99;
+print bar + foo;
+var quz = 99;
+print bar + foo + quz;
+`
+	handleEvaluate(source)
+}
+
+func TestVar3(t *testing.T) {
+	source := `
+var foo = (8 * (62 + 62)) / 4 + 62;
+print foo;
+`
+	handleEvaluate(source)
+}
+
+func TestVar4(t *testing.T) {
+	source := `
+var quz = 76;
+var baz = quz;
+print baz + quz;
+`
+	handleEvaluate(source)
+}

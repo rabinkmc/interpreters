@@ -33,6 +33,11 @@ type ExpressionStmt struct {
 	expr Expr
 }
 
+type DeclarationStmt struct {
+	identifier string
+	expr       Expr
+}
+
 func (expr LiteralExpr) accept(visitor Visitor) any {
 	return visitor.visitLiteralExpr(expr)
 }
@@ -57,6 +62,10 @@ func (p ExpressionStmt) accept(visitor Visitor) {
 	visitor.visitExpressionStmt(p)
 }
 
+func (p DeclarationStmt) accept(visitor Visitor) {
+	visitor.visitDeclarationStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(BinaryExpr) any
 	visitGroupExpr(GroupExpr) any
@@ -64,4 +73,5 @@ type Visitor interface {
 	visitLiteralExpr(LiteralExpr) any
 	visitPrintStmt(PrintStmt)
 	visitExpressionStmt(ExpressionStmt)
+	visitDeclarationStmt(DeclarationStmt)
 }
