@@ -51,7 +51,7 @@ var RESERVED_WORDS map[string]Token = map[string]Token{
 	"and":    {lexeme: "and", id: AND},
 	"else":   {lexeme: "else", id: ELSE},
 	"class":  {lexeme: "class", id: CLASS},
-	"false":  {lexeme: "false", id: FALSE},
+	"false":  {lexeme: "false", id: FALSE, literal: false},
 	"for":    {lexeme: "for", id: FOR},
 	"fun":    {lexeme: "fun", id: FUN},
 	"if":     {lexeme: "if", id: IF},
@@ -61,7 +61,7 @@ var RESERVED_WORDS map[string]Token = map[string]Token{
 	"return": {lexeme: "return", id: RETURN},
 	"super":  {lexeme: "super", id: SUPER},
 	"this":   {lexeme: "this", id: THIS},
-	"true":   {lexeme: "true", id: TRUE},
+	"true":   {lexeme: "true", id: TRUE, literal: true},
 	"var":    {lexeme: "var", id: VAR},
 	"while":  {lexeme: "while", id: WHILE},
 }

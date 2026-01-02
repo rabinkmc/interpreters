@@ -113,3 +113,14 @@ print baz + quz;
 `
 	handleEvaluate(source)
 }
+
+func TestVar5(t *testing.T) {
+	source := `
+(51 + 59 - 76) > (86 - 51) * 2;
+ print !true;
+"quz" + "baz" + "foo" == "quzbazfoo";
+print !true
+`
+	handleEvaluate(source)
+
+}
