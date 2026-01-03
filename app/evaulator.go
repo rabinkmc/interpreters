@@ -174,9 +174,11 @@ func (e *Evaluator) visitLiteralExpr(expr *LiteralExpr) any {
 	return expr.token.literal
 }
 func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
+	current := e.env
 	for e.env != nil {
 		value, exists := e.env.values[expr.name.lexeme]
 		if exists {
+			e.env = current
 			return value
 		}
 		e.env = e.env.enclosing
