@@ -5,13 +5,25 @@ import (
 	"os"
 )
 
+type Environment struct {
+	values    map[string]any
+	enclosing *Environment
+}
+
 type Evaluator struct {
-	globals map[string]any
+	env *Environment
 }
 
 type SematicError struct {
 	Line    int
 	Message string
+}
+
+func NewEnvironment(enclosing *Environment) *Environment {
+	return &Environment{
+		values:    make(map[string]any),
+		enclosing: enclosing,
+	}
 }
 
 func (e *SematicError) Error() string {
@@ -21,7 +33,7 @@ func (e *SematicError) Error() string {
 	)
 }
 
-func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
+func (e *Evaluator) visitBinaryExpr(expr *BinaryExpr) any {
 	left := expr.Left.accept(e)
 	switch left.(type) {
 	case *SematicError:
@@ -116,7 +128,7 @@ func (e *Evaluator) visitBinaryExpr(expr BinaryExpr) any {
 	return err
 }
 
-func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
+func (e *Evaluator) visitUnaryExpr(expr *UnaryExpr) any {
 	inner := expr.Expr.accept(e)
 	err := &SematicError{
 		Line:    expr.Operator.line,
@@ -153,16 +165,16 @@ func (e *Evaluator) visitUnaryExpr(expr UnaryExpr) any {
 	return err
 }
 
-func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
+func (e *Evaluator) visitGroupExpr(expr *GroupExpr) any {
 	inner := expr.Expr[0].accept(e)
 	return inner
 }
 
-func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
+func (e *Evaluator) visitLiteralExpr(expr *LiteralExpr) any {
 	return expr.token.literal
 }
-func (e *Evaluator) visitVariableExpr(expr VariableExpr) any {
-	value, exists := e.globals[expr.name.lexeme]
+func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
+	value, exists := e.env.values[expr.name.lexeme]
 	if !exists {
 		return &SematicError{
 			Line:    expr.name.line,
@@ -172,21 +184,21 @@ func (e *Evaluator) visitVariableExpr(expr VariableExpr) any {
 	return value
 }
 
-func (e *Evaluator) visitAssignExpr(expr AssignExpr) any {
+func (e *Evaluator) visitAssignExpr(expr *AssignExpr) any {
 	inner := expr.value.accept(e)
-	_, exists := e.globals[expr.name.lexeme]
+	_, exists := e.env.values[expr.name.lexeme]
 	if !exists {
 		return &SematicError{
 			Line:    expr.name.line,
 			Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
 		}
 	}
-	e.globals[expr.name.lexeme] = inner
+	e.env.values[expr.name.lexeme] = inner
 	return inner
 }
 
-func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {
-	value := stmt.expr.accept(p)
+func (e *Evaluator) visitExpressionStmt(stmt *ExpressionStmt) {
+	value := stmt.expr.accept(e)
 	switch value.(type) {
 	case *SematicError:
 		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
@@ -197,8 +209,8 @@ func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {
 	}
 }
 
-func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
-	value := stmt.expr.accept(p)
+func (e *Evaluator) visitPrintStmt(stmt *PrintStmt) {
+	value := stmt.expr.accept(e)
 	switch value.(type) {
 	case *SematicError:
 		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
@@ -207,24 +219,25 @@ func (p *Evaluator) visitPrintStmt(stmt PrintStmt) {
 	PrintValue(value)
 }
 
-func (p *Evaluator) visitDeclarationStmt(stmt DeclarationStmt) {
+func (e *Evaluator) visitDeclarationStmt(stmt *DeclarationStmt) {
 	identifier := stmt.identifier
-	value := stmt.expr.accept(p)
+	value := stmt.expr.accept(e)
 	switch value.(type) {
 	case *SematicError:
 		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
 		os.Exit(70)
 	}
-	p.globals[identifier] = value
+	e.env.values[identifier] = value
 }
 
-func (p *Evaluator) visitBlockStmt(stmt BlockStmt) {
+func (e *Evaluator) visitBlockStmt(stmt *BlockStmt) {
+	previous := e.env
+	e.env = NewEnvironment(e.env)
+	e.env.values = make(map[string]any)
 	for _, stmt := range stmt.stmts {
-		previous := p.globals
-		p.globals = make(map[string]any)
-		stmt.accept(p)
-		p.globals = previous
+		stmt.accept(e)
 	}
+	e.env = previous
 }
 
 func handleEvaluate(source string) {
@@ -238,7 +251,7 @@ func handleEvaluate(source string) {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
 	}
-	evaluator := &Evaluator{globals: make(map[string]any)}
+	evaluator := &Evaluator{env: NewEnvironment(nil)}
 	for _, stmt := range stmts {
 		stmt.accept(evaluator)
 	}

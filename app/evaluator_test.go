@@ -179,3 +179,54 @@ print baz;
 `
 	handleEvaluate(source)
 }
+
+func TestBlock1(t *testing.T) {
+	source := `
+{
+    var hello = "baz";
+    print hello;
+}
+`
+	handleEvaluate(source)
+}
+
+func TestBlock2(t *testing.T) {
+	source := `
+{
+    var world = "before";
+    print world;
+}
+{
+    var world = "after";
+    print world;
+}
+
+`
+	handleEvaluate(source)
+
+}
+
+func TestBlock3(t *testing.T) {
+	source := `
+{
+    var hello = 88;
+    {
+        var foo = 88;
+        print foo;
+    }
+    print hello;
+}
+`
+	handleEvaluate(source)
+}
+func TestBlock4(t *testing.T) {
+	source := `{
+    var bar = 11;
+    var world = 11;
+    {
+        print bar + world;
+	}
+`
+	handleEvaluate(source)
+
+}

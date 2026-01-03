@@ -18,7 +18,7 @@ type ParseError struct {
 
 func (e *ParseError) Error() string {
 	return fmt.Sprintf(
-		"[line %d] Error at '%s': %s",
+		"[line %d] Error at %s: %s",
 		e.Line, e.Token, e.Message,
 	)
 }
@@ -74,8 +74,8 @@ func (p *Parser) Assignment() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		if v, ok := lvalue.(VariableExpr); ok {
-			return AssignExpr{
+		if v, ok := lvalue.(*VariableExpr); ok {
+			return &AssignExpr{
 				name:  v.name,
 				value: rvalue,
 			}, nil
@@ -101,7 +101,7 @@ func (p *Parser) Equality() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{
+		expr = &BinaryExpr{
 			Left:     expr,
 			Operator: operator,
 			Right:    right,
@@ -121,7 +121,7 @@ func (p *Parser) Comparison() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{
+		expr = &BinaryExpr{
 			Left:     expr,
 			Operator: operator,
 			Right:    right,
@@ -141,7 +141,7 @@ func (p *Parser) Term() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{
+		expr = &BinaryExpr{
 			Left:     expr,
 			Operator: operator,
 			Right:    right,
@@ -161,7 +161,7 @@ func (p *Parser) Factor() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr = BinaryExpr{
+		expr = &BinaryExpr{
 			Left:     expr,
 			Operator: operator,
 			Right:    right,
@@ -177,17 +177,17 @@ func (p *Parser) Unary() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		return UnaryExpr{Expr: expr, Operator: operator}, nil
+		return &UnaryExpr{Expr: expr, Operator: operator}, nil
 	}
 	return p.Primary()
 }
 
 func (p *Parser) Primary() (Expr, error) {
 	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
-		return LiteralExpr{p.Previous()}, nil
+		return &LiteralExpr{p.Previous()}, nil
 	}
 	if p.Match(IDENTIFIER) {
-		return VariableExpr{p.Previous()}, nil
+		return &VariableExpr{p.Previous()}, nil
 	}
 	if p.Match(LEFT_PAREN) {
 		exprs := []Expr{}
@@ -202,7 +202,7 @@ func (p *Parser) Primary() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		return GroupExpr{Expr: exprs}, nil
+		return &GroupExpr{Expr: exprs}, nil
 	}
 	return nil, &ParseError{
 		Line:    p.Peek().line,
@@ -216,16 +216,18 @@ func (p *Parser) Consume(tokenType TokenType, msg string) error {
 		p.Advance()
 		return nil
 	}
-	token := ""
+	ch := ""
 	switch tokenType {
 	case RIGHT_PAREN:
-		token = ")"
+		ch = "')'"
 	case SEMICOLON:
-		token = ";"
+		ch = "';'"
+	case RIGHT_BRACE:
+		ch = "end"
 	}
 	return &ParseError{
 		Line:    p.Peek().line,
-		Token:   token,
+		Token:   ch,
 		Message: msg,
 	}
 }
@@ -251,11 +253,11 @@ func (p *Parser) Block() (Stmt, error) {
 		}
 		statements = append(statements, stmt)
 	}
-	err := p.Consume(RIGHT_BRACE, "Expect } at the end.")
+	err := p.Consume(RIGHT_BRACE, "Expect }.")
 	if err != nil {
 		return nil, err
 	}
-	return BlockStmt{statements}, nil
+	return &BlockStmt{statements}, nil
 
 }
 
@@ -301,7 +303,7 @@ func (p *Parser) PrintStatement() (Stmt, error) {
 			return nil, err
 		}
 	}
-	return PrintStmt{expr}, nil
+	return &PrintStmt{expr}, nil
 }
 
 func (p *Parser) DeclarationStatement() (Stmt, error) {
@@ -318,13 +320,13 @@ func (p *Parser) DeclarationStatement() (Stmt, error) {
 		}
 	} else {
 		nil_token, _ := RESERVED_WORDS["nil"]
-		expr = LiteralExpr{nil_token}
+		expr = &LiteralExpr{nil_token}
 	}
 	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
 	if err != nil {
 		return nil, err
 	}
-	return DeclarationStmt{
+	return &DeclarationStmt{
 		identifier: identifier,
 		expr:       expr,
 	}, nil
@@ -341,7 +343,7 @@ func (p *Parser) ExpressionStatement() (Stmt, error) {
 			return nil, err
 		}
 	}
-	return ExpressionStmt{expr}, nil
+	return &ExpressionStmt{expr}, nil
 }
 
 func BuildSyntaxTree(tokens []Token) ([]Stmt, error) {

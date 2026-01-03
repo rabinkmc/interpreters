@@ -7,23 +7,19 @@ import (
 
 type AstPrinter struct{}
 
-func (p *AstPrinter) String(expr Expr) string {
-	return expr.accept(p).(string)
-}
-
-func (p *AstPrinter) visitBinaryExpr(expr BinaryExpr) any {
+func (p *AstPrinter) visitBinaryExpr(expr *BinaryExpr) any {
 	return p.parenthesize(expr.Operator.lexeme, expr.Left, expr.Right)
 }
 
-func (p *AstPrinter) visitUnaryExpr(expr UnaryExpr) any {
+func (p *AstPrinter) visitUnaryExpr(expr *UnaryExpr) any {
 	return p.parenthesize(expr.Operator.lexeme, expr.Expr)
 }
 
-func (p *AstPrinter) visitGroupExpr(expr GroupExpr) any {
+func (p *AstPrinter) visitGroupExpr(expr *GroupExpr) any {
 	return p.parenthesize("group", expr.Expr...)
 }
 
-func (p *AstPrinter) visitLiteralExpr(expr LiteralExpr) any {
+func (p *AstPrinter) visitLiteralExpr(expr *LiteralExpr) any {
 	switch v := expr.token.literal.(type) {
 	case nil:
 		return "nil"
@@ -54,25 +50,25 @@ func (p *AstPrinter) parenthesize(name string, exprs ...Expr) string {
 	return b.String()
 }
 
-func (p *AstPrinter) visitExpressionStmt(stmt ExpressionStmt) {
+func (p *AstPrinter) visitExpressionStmt(stmt *ExpressionStmt) {
 	value := stmt.expr.accept(p).(string)
 	fmt.Println(value)
 }
 
-func (p *AstPrinter) visitVariableExpr(expr VariableExpr) any {
+func (p *AstPrinter) visitVariableExpr(expr *VariableExpr) any {
 	return expr.name.lexeme
 }
 
-func (p *AstPrinter) visitAssignExpr(expr AssignExpr) any {
+func (p *AstPrinter) visitAssignExpr(expr *AssignExpr) any {
 	return "(assign " + expr.name.lexeme + ")"
 }
 
-func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
+func (p *AstPrinter) visitPrintStmt(stmt *PrintStmt) {
 	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
 }
 
-func (p *AstPrinter) visitBlockStmt(stmt BlockStmt) {
+func (p *AstPrinter) visitBlockStmt(stmt *BlockStmt) {
 	fmt.Printf("(BLOCK\n")
 	for _, stmt := range stmt.stmts {
 		stmt.accept(p)
@@ -80,7 +76,7 @@ func (p *AstPrinter) visitBlockStmt(stmt BlockStmt) {
 	fmt.Printf(")\n")
 }
 
-func (p *AstPrinter) visitDeclarationStmt(stmt DeclarationStmt) {
+func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
 }

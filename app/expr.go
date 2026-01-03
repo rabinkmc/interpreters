@@ -13,7 +13,7 @@ type BinaryExpr struct {
 	Operator Token
 }
 
-func (expr BinaryExpr) accept(visitor Visitor) any {
+func (expr *BinaryExpr) accept(visitor Visitor) any {
 	return visitor.visitBinaryExpr(expr)
 }
 
@@ -22,7 +22,7 @@ type UnaryExpr struct {
 	Operator Token
 }
 
-func (expr UnaryExpr) accept(visitor Visitor) any {
+func (expr *UnaryExpr) accept(visitor Visitor) any {
 	return visitor.visitUnaryExpr(expr)
 }
 
@@ -30,7 +30,7 @@ type GroupExpr struct {
 	Expr []Expr
 }
 
-func (expr GroupExpr) accept(visitor Visitor) any {
+func (expr *GroupExpr) accept(visitor Visitor) any {
 	return visitor.visitGroupExpr(expr)
 }
 
@@ -38,7 +38,7 @@ type LiteralExpr struct {
 	token Token
 }
 
-func (expr LiteralExpr) accept(visitor Visitor) any {
+func (expr *LiteralExpr) accept(visitor Visitor) any {
 	return visitor.visitLiteralExpr(expr)
 }
 
@@ -46,7 +46,7 @@ type VariableExpr struct {
 	name Token
 }
 
-func (expr VariableExpr) accept(visitor Visitor) any {
+func (expr *VariableExpr) accept(visitor Visitor) any {
 	return visitor.visitVariableExpr(expr)
 }
 
@@ -55,7 +55,7 @@ type AssignExpr struct {
 	value Expr
 }
 
-func (expr AssignExpr) accept(visitor Visitor) any {
+func (expr *AssignExpr) accept(visitor Visitor) any {
 	return visitor.visitAssignExpr(expr)
 }
 
@@ -63,7 +63,7 @@ type PrintStmt struct {
 	expr Expr
 }
 
-func (p PrintStmt) accept(visitor Visitor) {
+func (p *PrintStmt) accept(visitor Visitor) {
 	visitor.visitPrintStmt(p)
 }
 
@@ -71,7 +71,7 @@ type ExpressionStmt struct {
 	expr Expr
 }
 
-func (p ExpressionStmt) accept(visitor Visitor) {
+func (p *ExpressionStmt) accept(visitor Visitor) {
 	visitor.visitExpressionStmt(p)
 }
 
@@ -80,7 +80,7 @@ type DeclarationStmt struct {
 	expr       Expr
 }
 
-func (p DeclarationStmt) accept(visitor Visitor) {
+func (p *DeclarationStmt) accept(visitor Visitor) {
 	visitor.visitDeclarationStmt(p)
 }
 
@@ -88,19 +88,19 @@ type BlockStmt struct {
 	stmts []Stmt
 }
 
-func (p BlockStmt) accept(visitor Visitor) {
+func (p *BlockStmt) accept(visitor Visitor) {
 	visitor.visitBlockStmt(p)
 }
 
 type Visitor interface {
-	visitBinaryExpr(BinaryExpr) any
-	visitGroupExpr(GroupExpr) any
-	visitUnaryExpr(UnaryExpr) any
-	visitLiteralExpr(LiteralExpr) any
-	visitVariableExpr(VariableExpr) any
-	visitAssignExpr(AssignExpr) any
-	visitPrintStmt(PrintStmt)
-	visitExpressionStmt(ExpressionStmt)
-	visitDeclarationStmt(DeclarationStmt)
-	visitBlockStmt(BlockStmt)
+	visitBinaryExpr(*BinaryExpr) any
+	visitGroupExpr(*GroupExpr) any
+	visitUnaryExpr(*UnaryExpr) any
+	visitLiteralExpr(*LiteralExpr) any
+	visitVariableExpr(*VariableExpr) any
+	visitAssignExpr(*AssignExpr) any
+	visitPrintStmt(*PrintStmt)
+	visitExpressionStmt(*ExpressionStmt)
+	visitDeclarationStmt(*DeclarationStmt)
+	visitBlockStmt(*BlockStmt)
 }
