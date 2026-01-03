@@ -72,6 +72,14 @@ func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
 	fmt.Println(value)
 }
 
+func (p *AstPrinter) visitBlockStmt(stmt BlockStmt) {
+	fmt.Printf("(BLOCK\n")
+	for _, stmt := range stmt.stmts {
+		stmt.accept(p)
+	}
+	fmt.Printf(")\n")
+}
+
 func (p *AstPrinter) visitDeclarationStmt(stmt DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)

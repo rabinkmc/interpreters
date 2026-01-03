@@ -242,7 +242,31 @@ func (p *Parser) Parse() ([]Stmt, error) {
 	return statements, nil
 }
 
+func (p *Parser) Block() (Stmt, error) {
+	statements := []Stmt{}
+	for !p.Check(RIGHT_BRACE) && !p.IsAtEnd() {
+		stmt, err := p.Statement()
+		if err != nil {
+			return nil, err
+		}
+		statements = append(statements, stmt)
+	}
+	err := p.Consume(RIGHT_BRACE, "Expect } at the end.")
+	if err != nil {
+		return nil, err
+	}
+	return BlockStmt{statements}, nil
+
+}
+
 func (p *Parser) Statement() (Stmt, error) {
+	if p.Match(LEFT_BRACE) {
+		stmt, err := p.Block()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
 	if p.Match(PRINT) {
 		stmt, err := p.PrintStatement()
 		if err != nil {

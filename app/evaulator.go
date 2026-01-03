@@ -218,6 +218,15 @@ func (p *Evaluator) visitDeclarationStmt(stmt DeclarationStmt) {
 	p.globals[identifier] = value
 }
 
+func (p *Evaluator) visitBlockStmt(stmt BlockStmt) {
+	for _, stmt := range stmt.stmts {
+		previous := p.globals
+		p.globals = make(map[string]any)
+		stmt.accept(p)
+		p.globals = previous
+	}
+}
+
 func handleEvaluate(source string) {
 	lexer := NewLexer(source)
 	tokens := lexer.ScanTokens()

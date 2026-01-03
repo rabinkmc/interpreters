@@ -84,6 +84,14 @@ func (p DeclarationStmt) accept(visitor Visitor) {
 	visitor.visitDeclarationStmt(p)
 }
 
+type BlockStmt struct {
+	stmts []Stmt
+}
+
+func (p BlockStmt) accept(visitor Visitor) {
+	visitor.visitBlockStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(BinaryExpr) any
 	visitGroupExpr(GroupExpr) any
@@ -94,4 +102,5 @@ type Visitor interface {
 	visitPrintStmt(PrintStmt)
 	visitExpressionStmt(ExpressionStmt)
 	visitDeclarationStmt(DeclarationStmt)
+	visitBlockStmt(BlockStmt)
 }
