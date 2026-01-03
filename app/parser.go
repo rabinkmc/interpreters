@@ -70,7 +70,7 @@ func (p *Parser) Assignment() (Expr, error) {
 	}
 	if p.Match(EQUAL) {
 		equals := p.Previous()
-		rvalue, err := p.LogicalOr()
+		rvalue, err := p.Assignment()
 		if err != nil {
 			return nil, err
 		}
