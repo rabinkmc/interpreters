@@ -294,3 +294,21 @@ print hello;
 `
 	handleEvaluate(source)
 }
+func TestScope5(t *testing.T) {
+	source := `
+{
+	var hello = "outer hello";
+	var foo = "outer foo";
+	{
+	   hello = "modified hello";
+	   var foo = "inner foo";
+	   print hello;
+	   print foo;
+	}
+	print hello;
+	print foo;
+}
+print hello;
+`
+	handleEvaluate(source)
+}
