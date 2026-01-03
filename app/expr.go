@@ -102,6 +102,16 @@ func (p *IFStmt) accept(visitor Visitor) {
 	visitor.visitIfStmt(p)
 }
 
+type LogicalExpr struct {
+	operator Token
+	left     Expr
+	right    Expr
+}
+
+func (p *LogicalExpr) accept(visitor Visitor) any {
+	return visitor.visitLogicalExpr(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -109,6 +119,7 @@ type Visitor interface {
 	visitLiteralExpr(*LiteralExpr) any
 	visitVariableExpr(*VariableExpr) any
 	visitAssignExpr(*AssignExpr) any
+	visitLogicalExpr(*LogicalExpr) any
 	visitPrintStmt(*PrintStmt)
 	visitExpressionStmt(*ExpressionStmt)
 	visitDeclarationStmt(*DeclarationStmt)

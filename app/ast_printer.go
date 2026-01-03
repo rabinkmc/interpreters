@@ -50,13 +50,17 @@ func (p *AstPrinter) parenthesize(name string, exprs ...Expr) string {
 	return b.String()
 }
 
-func (p *AstPrinter) visitExpressionStmt(stmt *ExpressionStmt) {
-	value := stmt.expr.accept(p).(string)
-	fmt.Println(value)
+func (p *AstPrinter) visitLogicalExpr(expr *LogicalExpr) any {
+	return p.parenthesize(expr.operator.lexeme, expr.left, expr.right)
 }
 
 func (p *AstPrinter) visitVariableExpr(expr *VariableExpr) any {
 	return expr.name.lexeme
+}
+
+func (p *AstPrinter) visitExpressionStmt(stmt *ExpressionStmt) {
+	value := stmt.expr.accept(p).(string)
+	fmt.Println(value)
 }
 
 func (p *AstPrinter) visitAssignExpr(expr *AssignExpr) any {

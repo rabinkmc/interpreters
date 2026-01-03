@@ -251,6 +251,25 @@ func (e *Evaluator) visitBlockStmt(stmt *BlockStmt) {
 	e.env = previous
 }
 
+func (e *Evaluator) visitLogicalExpr(expr *LogicalExpr) any {
+	left := expr.left.accept(e)
+	switch left.(type) {
+	case *SematicError:
+		fmt.Fprintf(os.Stderr, "%v\n", left.(*SematicError))
+		os.Exit(70)
+	}
+	if expr.operator.id == OR {
+		if IsTruthy(left) {
+			return left
+		}
+	} else {
+		if !IsTruthy(left) {
+			return left
+		}
+	}
+	return expr.right.accept(e)
+}
+
 func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 	previous := e.env
 	e.env = NewEnvironment(e.env)

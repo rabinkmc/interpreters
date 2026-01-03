@@ -64,13 +64,13 @@ func (p *Parser) Expression() (Expr, error) {
 }
 
 func (p *Parser) Assignment() (Expr, error) {
-	lvalue, err := p.Equality()
+	lvalue, err := p.LogicalOr()
 	if err != nil {
 		return nil, err
 	}
 	if p.Match(EQUAL) {
 		equals := p.Previous()
-		rvalue, err := p.Assignment()
+		rvalue, err := p.LogicalOr()
 		if err != nil {
 			return nil, err
 		}
@@ -87,6 +87,50 @@ func (p *Parser) Assignment() (Expr, error) {
 		}
 	}
 	return lvalue, nil
+}
+
+func (p *Parser) LogicalOr() (Expr, error) {
+	left, err := p.LogicalAnd()
+	if err != nil {
+		return nil, err
+	}
+
+	for p.Match(OR) {
+		operator := p.Previous()
+		right, err := p.LogicalAnd()
+		if err != nil {
+			return nil, err
+		}
+		expr := &LogicalExpr{
+			left:     left,
+			operator: operator,
+			right:    right,
+		}
+		return expr, nil
+	}
+	return left, nil
+}
+
+func (p *Parser) LogicalAnd() (Expr, error) {
+	left, err := p.Equality()
+	if err != nil {
+		return nil, err
+	}
+
+	for p.Match(OR) {
+		operator := p.Previous()
+		right, err := p.Equality()
+		if err != nil {
+			return nil, err
+		}
+		expr := &LogicalExpr{
+			left:     left,
+			operator: operator,
+			right:    right,
+		}
+		return expr, nil
+	}
+	return left, nil
 }
 
 func (p *Parser) Equality() (Expr, error) {
