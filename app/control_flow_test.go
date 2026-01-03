@@ -97,3 +97,54 @@ if (!isAdult) { print "eligible for voting: false"; }
 	handleEvaluate(source)
 
 }
+
+func TestLogicalAnd1(t *testing.T) {
+	source := `
+if (false and "bad") print "foo";
+if (nil and "bad") print "foo";
+
+if (true and "hello") print "hello";
+if (97 and "baz") print "baz";
+if ("baz" and "baz") print "baz";
+if ("" and "bar") print "bar";
+`
+	handleEvaluate(source)
+}
+
+func TestLogicalAnd2(t *testing.T) {
+	source := `
+print 23 and "hello" and false;
+
+// print 23 and true;
+// print 23 and "hello" and 23;
+`
+	handleEvaluate(source)
+}
+
+func TestLogicalAnd3(t *testing.T) {
+	source := `
+var a = "hello";
+var b = "hello";
+(a = false) or (b = true) or (a = "hello");
+print a;
+print b;
+`
+	handleEvaluate(source)
+
+}
+
+func TestLogicalAnd4(t *testing.T) {
+	source := `
+var stage = "unknown";
+var age = 23;
+if (age < 18) { stage = "child"; }
+if (age >= 18) { stage = "adult"; }
+print stage;
+
+var isAdult = age >= 18;
+if (isAdult) { print "eligible for voting: true"; }
+if (!isAdult) { print "eligible for voting: false"; }
+`
+	handleEvaluate(source)
+
+}

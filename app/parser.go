@@ -101,12 +101,11 @@ func (p *Parser) LogicalOr() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		expr := &LogicalExpr{
+		left = &LogicalExpr{
 			left:     left,
 			operator: operator,
 			right:    right,
 		}
-		return expr, nil
 	}
 	return left, nil
 }
@@ -117,18 +116,17 @@ func (p *Parser) LogicalAnd() (Expr, error) {
 		return nil, err
 	}
 
-	for p.Match(OR) {
+	for p.Match(AND) {
 		operator := p.Previous()
 		right, err := p.Equality()
 		if err != nil {
 			return nil, err
 		}
-		expr := &LogicalExpr{
+		left = &LogicalExpr{
 			left:     left,
 			operator: operator,
 			right:    right,
 		}
-		return expr, nil
 	}
 	return left, nil
 }

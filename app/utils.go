@@ -80,7 +80,7 @@ func IsTruthy(value any) bool {
 	case bool:
 		return value.(bool)
 	case string:
-		return value.(string) != ""
+		return true
 	case float64:
 		return value.(float64) != 0
 	case nil:
