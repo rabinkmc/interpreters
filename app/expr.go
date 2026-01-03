@@ -102,6 +102,15 @@ func (p *IFStmt) accept(visitor Visitor) {
 	visitor.visitIfStmt(p)
 }
 
+type WhileStmt struct {
+	cond Expr
+	body Stmt
+}
+
+func (p *WhileStmt) accept(visitor Visitor) {
+	visitor.visitWhileStmt(p)
+}
+
 type LogicalExpr struct {
 	operator Token
 	left     Expr
@@ -125,4 +134,5 @@ type Visitor interface {
 	visitDeclarationStmt(*DeclarationStmt)
 	visitBlockStmt(*BlockStmt)
 	visitIfStmt(*IFStmt)
+	visitWhileStmt(*WhileStmt)
 }

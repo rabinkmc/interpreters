@@ -146,5 +146,12 @@ if (isAdult) { print "eligible for voting: true"; }
 if (!isAdult) { print "eligible for voting: false"; }
 `
 	handleEvaluate(source)
+}
 
+func TestLogicalWhile(t *testing.T) {
+	source := `
+var foo = 0;
+while (foo < 3) print foo = foo + 1;
+`
+	handleEvaluate(source)
 }

@@ -91,6 +91,11 @@ func (p *AstPrinter) visitIfStmt(stmt *IFStmt) {
 		fmt.Printf("}\n")
 	}
 }
+func (p *AstPrinter) visitWhileStmt(stmt *WhileStmt) {
+	fmt.Printf("(While {\n")
+	stmt.body.accept(p)
+	fmt.Printf("} ")
+}
 
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"

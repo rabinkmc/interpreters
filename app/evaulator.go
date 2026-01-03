@@ -273,7 +273,6 @@ func (e *Evaluator) visitLogicalExpr(expr *LogicalExpr) any {
 func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 	previous := e.env
 	e.env = NewEnvironment(e.env)
-	e.env.values = make(map[string]any)
 	value := stmt.cond.accept(e)
 	if IsTruthy(value) {
 		stmt.then_block.accept(e)
@@ -282,6 +281,17 @@ func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 			else_block := *stmt.else_block
 			else_block.accept(e)
 		}
+	}
+	e.env = previous
+}
+
+func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
+	previous := e.env
+	e.env = NewEnvironment(e.env)
+	count := 0
+	for IsTruthy(stmt.cond.accept(e)) {
+		stmt.body.accept(e)
+		count++
 	}
 	e.env = previous
 }

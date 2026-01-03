@@ -323,7 +323,28 @@ func (p *Parser) IfStmt() (Stmt, error) {
 	}
 	return &IFStmt{cond, then_block, nil}, nil
 }
+
+func (p *Parser) WhileStmt() (Stmt, error) {
+	p.Consume(LEFT_BRACE, "Expect '(' after 'while'.")
+	cond, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	p.Consume(RIGHT_BRACE, "Expect ')' after condition.")
+	body, err := p.Statement()
+	if err != nil {
+		return nil, err
+	}
+	return &WhileStmt{cond, body}, nil
+}
 func (p *Parser) Statement() (Stmt, error) {
+	if p.Match(WHILE) {
+		stmt, err := p.WhileStmt()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
 	if p.Match(IF) {
 		stmt, err := p.IfStmt()
 		if err != nil {
