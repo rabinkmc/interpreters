@@ -332,7 +332,7 @@ func (p *Parser) IfStmt() (Stmt, error) {
 }
 
 func (p *Parser) WhileStmt() (Stmt, error) {
-	err := p.Consume(LEFT_BRACE, "Expect '(' after 'while'.")
+	err := p.Consume(LEFT_PAREN, "Expect '(' after 'while'.")
 	if err != nil {
 		return nil, err
 	}
@@ -341,7 +341,7 @@ func (p *Parser) WhileStmt() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = p.Consume(RIGHT_BRACE, "Expect ')' after condition.")
+	err = p.Consume(RIGHT_PAREN, "Expect ')' after condition.")
 	if err != nil {
 		return nil, err
 	}
