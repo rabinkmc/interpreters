@@ -304,7 +304,7 @@ func (p *Parser) Block() (Stmt, error) {
 }
 
 func (p *Parser) IfStmt() (Stmt, error) {
-	err := p.Consume(LEFT_BRACE, "Expect (.")
+	err := p.Consume(LEFT_PAREN, "Expect (.")
 	if err != nil {
 		return nil, err
 	}
@@ -313,7 +313,7 @@ func (p *Parser) IfStmt() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = p.Consume(RIGHT_BRACE, "Expect ).")
+	err = p.Consume(RIGHT_PAREN, "Expect ).")
 	if err != nil {
 		return nil, err
 	}
