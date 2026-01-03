@@ -304,12 +304,19 @@ func (p *Parser) Block() (Stmt, error) {
 }
 
 func (p *Parser) IfStmt() (Stmt, error) {
-	p.Consume(LEFT_BRACE, "Expect (.")
+	err := p.Consume(LEFT_BRACE, "Expect (.")
+	if err != nil {
+		return nil, err
+	}
+
 	cond, err := p.Expression()
 	if err != nil {
 		return nil, err
 	}
-	p.Consume(RIGHT_BRACE, "Expect ).")
+	err = p.Consume(RIGHT_BRACE, "Expect ).")
+	if err != nil {
+		return nil, err
+	}
 	then_block, err := p.Statement()
 	if err != nil {
 		return nil, err
@@ -325,19 +332,103 @@ func (p *Parser) IfStmt() (Stmt, error) {
 }
 
 func (p *Parser) WhileStmt() (Stmt, error) {
-	p.Consume(LEFT_BRACE, "Expect '(' after 'while'.")
+	err := p.Consume(LEFT_BRACE, "Expect '(' after 'while'.")
+	if err != nil {
+		return nil, err
+	}
+
 	cond, err := p.Expression()
 	if err != nil {
 		return nil, err
 	}
-	p.Consume(RIGHT_BRACE, "Expect ')' after condition.")
+	err = p.Consume(RIGHT_BRACE, "Expect ')' after condition.")
+	if err != nil {
+		return nil, err
+	}
 	body, err := p.Statement()
 	if err != nil {
 		return nil, err
 	}
 	return &WhileStmt{cond, body}, nil
 }
+
+func (p *Parser) ForStmt() (Stmt, error) {
+	err := p.Consume(LEFT_PAREN, "Expect '(' after 'for'.")
+	if err != nil {
+		return nil, err
+	}
+	var initializer Stmt
+	if p.Match(SEMICOLON) {
+		initializer = nil
+	} else if p.Match(VAR) {
+		initializer, err = p.DeclarationStatement()
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		initializer, err = p.ExpressionStatement()
+		if err != nil {
+			return nil, err
+		}
+	}
+	var cond Expr = nil
+	if !p.Check(SEMICOLON) {
+		cond, err = p.Expression()
+		if err != nil {
+			return nil, err
+		}
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after loop condition.")
+	if err != nil {
+		return nil, err
+	}
+	var increment Expr = nil
+	if !p.Check(RIGHT_PAREN) {
+		increment, err = p.Expression()
+		if err != nil {
+			return nil, err
+		}
+	}
+	err = p.Consume(RIGHT_PAREN, "Expect ')' after for clauses.")
+	if err != nil {
+		return nil, err
+	}
+	body, err := p.Statement()
+	if err != nil {
+		return nil, err
+	}
+	// desugaring
+	if increment != nil {
+		body = &BlockStmt{
+			stmts: []Stmt{
+				body,
+				&ExpressionStmt{increment},
+			},
+		}
+	}
+	if cond == nil {
+		true_token, _ := RESERVED_WORDS["true"]
+		cond = &LiteralExpr{true_token}
+	}
+	var stmt Stmt = &WhileStmt{cond, body}
+	if initializer != nil {
+		stmt = &BlockStmt{
+			stmts: []Stmt{
+				initializer,
+				stmt,
+			},
+		}
+	}
+	return stmt, nil
+}
 func (p *Parser) Statement() (Stmt, error) {
+	if p.Match(FOR) {
+		stmt, err := p.ForStmt()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
 	if p.Match(WHILE) {
 		stmt, err := p.WhileStmt()
 		if err != nil {

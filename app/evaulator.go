@@ -288,10 +288,8 @@ func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
 	previous := e.env
 	e.env = NewEnvironment(e.env)
-	count := 0
 	for IsTruthy(stmt.cond.accept(e)) {
 		stmt.body.accept(e)
-		count++
 	}
 	e.env = previous
 }

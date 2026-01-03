@@ -312,3 +312,10 @@ print hello;
 `
 	handleEvaluate(source)
 }
+
+func TestFor(t *testing.T) {
+	source := `
+for (var baz = 0; baz < 3;) print baz = baz + 1;
+`
+	handleEvaluate(source)
+}
