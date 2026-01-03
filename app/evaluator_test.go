@@ -230,3 +230,67 @@ func TestBlock4(t *testing.T) {
 	handleEvaluate(source)
 
 }
+
+func TestScope1(t *testing.T) {
+	source := `
+var baz = (91 * 16) - 61;
+{
+    var world = "quz" + "89";
+    print world;
+}
+print baz;
+`
+	handleEvaluate(source)
+}
+
+func TestScope2(t *testing.T) {
+	source := `
+{
+    var quz = "before";
+    {
+        var quz = "after";
+        print quz;
+    }
+    print quz;
+}
+`
+	handleEvaluate(source)
+}
+func TestScope3(t *testing.T) {
+	source := `
+var bar = "global bar";
+var world = "global world";
+var hello = "global hello";
+{
+  var bar = "outer bar";
+  var world = "outer world";
+  {
+    var bar = "inner bar";
+    print bar;
+    print world;
+    print hello;
+  }
+  print bar;
+  print world;
+  print hello;
+}
+print bar;
+print world;
+print hello;
+`
+	handleEvaluate(source)
+}
+func TestScope4(t *testing.T) {
+	source := `
+{
+  var hello = "outer hello";
+  {
+    var hello = "inner hello";
+    print hello;
+  }
+  print hello;
+}
+print hello;
+`
+	handleEvaluate(source)
+}

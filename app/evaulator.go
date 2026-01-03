@@ -174,14 +174,17 @@ func (e *Evaluator) visitLiteralExpr(expr *LiteralExpr) any {
 	return expr.token.literal
 }
 func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
-	value, exists := e.env.values[expr.name.lexeme]
-	if !exists {
-		return &SematicError{
-			Line:    expr.name.line,
-			Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+	for e.env != nil {
+		value, exists := e.env.values[expr.name.lexeme]
+		if exists {
+			return value
 		}
+		e.env = e.env.enclosing
 	}
-	return value
+	return &SematicError{
+		Line:    expr.name.line,
+		Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+	}
 }
 
 func (e *Evaluator) visitAssignExpr(expr *AssignExpr) any {
