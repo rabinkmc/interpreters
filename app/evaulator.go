@@ -159,18 +159,30 @@ func (e *Evaluator) visitGroupExpr(expr GroupExpr) any {
 }
 
 func (e *Evaluator) visitLiteralExpr(expr LiteralExpr) any {
-	if expr.token.id == IDENTIFIER {
-		value, exists := e.globals[expr.token.lexeme]
-		if !exists {
-			return &SematicError{
-				Line:    expr.token.line,
-				Message: fmt.Sprintf("Undefined variable '%s'.", expr.token.lexeme),
-			}
-
-		}
-		return value
-	}
 	return expr.token.literal
+}
+func (e *Evaluator) visitVariableExpr(expr VariableExpr) any {
+	value, exists := e.globals[expr.name.lexeme]
+	if !exists {
+		return &SematicError{
+			Line:    expr.name.line,
+			Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+		}
+	}
+	return value
+}
+
+func (e *Evaluator) visitAssignExpr(expr AssignExpr) any {
+	inner := expr.value.accept(e)
+	_, exists := e.globals[expr.name.lexeme]
+	if !exists {
+		return &SematicError{
+			Line:    expr.name.line,
+			Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+		}
+	}
+	e.globals[expr.name.lexeme] = inner
+	return inner
 }
 
 func (p *Evaluator) visitExpressionStmt(stmt ExpressionStmt) {

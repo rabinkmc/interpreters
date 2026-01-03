@@ -60,7 +60,33 @@ func (p *Parser) Match(types ...TokenType) bool {
 }
 
 func (p *Parser) Expression() (Expr, error) {
-	return p.Equality()
+	return p.Assignment()
+}
+
+func (p *Parser) Assignment() (Expr, error) {
+	lvalue, err := p.Equality()
+	if err != nil {
+		return nil, err
+	}
+	if p.Match(EQUAL) {
+		equals := p.Previous()
+		rvalue, err := p.Assignment()
+		if err != nil {
+			return nil, err
+		}
+		if v, ok := lvalue.(VariableExpr); ok {
+			return AssignExpr{
+				name:  v.name,
+				value: rvalue,
+			}, nil
+		}
+		return nil, &ParseError{
+			Line:    equals.line,
+			Token:   equals.lexeme,
+			Message: "Expect expression.",
+		}
+	}
+	return lvalue, nil
 }
 
 func (p *Parser) Equality() (Expr, error) {
@@ -157,8 +183,11 @@ func (p *Parser) Unary() (Expr, error) {
 }
 
 func (p *Parser) Primary() (Expr, error) {
-	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING, IDENTIFIER) {
+	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
 		return LiteralExpr{p.Previous()}, nil
+	}
+	if p.Match(IDENTIFIER) {
+		return VariableExpr{p.Previous()}, nil
 	}
 	if p.Match(LEFT_PAREN) {
 		exprs := []Expr{}

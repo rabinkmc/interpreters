@@ -59,6 +59,14 @@ func (p *AstPrinter) visitExpressionStmt(stmt ExpressionStmt) {
 	fmt.Println(value)
 }
 
+func (p *AstPrinter) visitVariableExpr(expr VariableExpr) any {
+	return expr.name.lexeme
+}
+
+func (p *AstPrinter) visitAssignExpr(expr AssignExpr) any {
+	return "(assign " + expr.name.lexeme + ")"
+}
+
 func (p *AstPrinter) visitPrintStmt(stmt PrintStmt) {
 	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)

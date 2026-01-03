@@ -131,3 +131,51 @@ print a + b;
 `
 	handleEvaluate(source)
 }
+
+func TestAssign1(t *testing.T) {
+	source := `
+var quz;
+quz = 1;
+print quz;
+print quz = 2;
+print quz;
+`
+	handleEvaluate(source)
+}
+
+func TestAssign2(t *testing.T) {
+	source := `
+var hello = 93;
+var bar = 93;
+bar = hello;
+hello = bar;
+print hello + bar;
+`
+	handleEvaluate(source)
+}
+
+func TestAssign3(t *testing.T) {
+	source := `
+var quz;
+var hello;
+
+quz = hello = 16 + 34 * 92;
+print quz;
+print hello;
+`
+	handleEvaluate(source)
+}
+
+func TestAssign4(t *testing.T) {
+	source := `
+var hello = 65;
+var baz;
+var quz;
+
+hello = baz = quz = hello * 2;
+print hello;
+print baz;
+print baz;
+`
+	handleEvaluate(source)
+}

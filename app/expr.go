@@ -13,53 +13,71 @@ type BinaryExpr struct {
 	Operator Token
 }
 
+func (expr BinaryExpr) accept(visitor Visitor) any {
+	return visitor.visitBinaryExpr(expr)
+}
+
 type UnaryExpr struct {
 	Expr     Expr
 	Operator Token
-}
-
-type GroupExpr struct {
-	Expr []Expr
-}
-
-type LiteralExpr struct {
-	token Token
-}
-
-type PrintStmt struct {
-	expr Expr
-}
-type ExpressionStmt struct {
-	expr Expr
-}
-
-type DeclarationStmt struct {
-	identifier string
-	expr       Expr
-}
-
-func (expr LiteralExpr) accept(visitor Visitor) any {
-	return visitor.visitLiteralExpr(expr)
-}
-
-func (expr BinaryExpr) accept(visitor Visitor) any {
-	return visitor.visitBinaryExpr(expr)
 }
 
 func (expr UnaryExpr) accept(visitor Visitor) any {
 	return visitor.visitUnaryExpr(expr)
 }
 
+type GroupExpr struct {
+	Expr []Expr
+}
+
 func (expr GroupExpr) accept(visitor Visitor) any {
 	return visitor.visitGroupExpr(expr)
+}
+
+type LiteralExpr struct {
+	token Token
+}
+
+func (expr LiteralExpr) accept(visitor Visitor) any {
+	return visitor.visitLiteralExpr(expr)
+}
+
+type VariableExpr struct {
+	name Token
+}
+
+func (expr VariableExpr) accept(visitor Visitor) any {
+	return visitor.visitVariableExpr(expr)
+}
+
+type AssignExpr struct {
+	name  Token
+	value Expr
+}
+
+func (expr AssignExpr) accept(visitor Visitor) any {
+	return visitor.visitAssignExpr(expr)
+}
+
+type PrintStmt struct {
+	expr Expr
 }
 
 func (p PrintStmt) accept(visitor Visitor) {
 	visitor.visitPrintStmt(p)
 }
 
+type ExpressionStmt struct {
+	expr Expr
+}
+
 func (p ExpressionStmt) accept(visitor Visitor) {
 	visitor.visitExpressionStmt(p)
+}
+
+type DeclarationStmt struct {
+	identifier string
+	expr       Expr
 }
 
 func (p DeclarationStmt) accept(visitor Visitor) {
@@ -71,6 +89,8 @@ type Visitor interface {
 	visitGroupExpr(GroupExpr) any
 	visitUnaryExpr(UnaryExpr) any
 	visitLiteralExpr(LiteralExpr) any
+	visitVariableExpr(VariableExpr) any
+	visitAssignExpr(AssignExpr) any
 	visitPrintStmt(PrintStmt)
 	visitExpressionStmt(ExpressionStmt)
 	visitDeclarationStmt(DeclarationStmt)
