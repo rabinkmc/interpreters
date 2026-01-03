@@ -74,3 +74,17 @@ func TokenName(token_type TokenType) string {
 	}
 	return token_names[token_type]
 }
+
+func IsTruthy(value any) bool {
+	switch value.(type) {
+	case bool:
+		return value.(bool)
+	case string:
+		return value.(string) != ""
+	case float64:
+		return value.(float64) != 0
+	case nil:
+		return false
+	}
+	return false
+}

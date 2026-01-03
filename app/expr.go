@@ -92,6 +92,16 @@ func (p *BlockStmt) accept(visitor Visitor) {
 	visitor.visitBlockStmt(p)
 }
 
+type IFStmt struct {
+	cond       Expr
+	then_block Stmt
+	else_block *Stmt
+}
+
+func (p *IFStmt) accept(visitor Visitor) {
+	visitor.visitIfStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -103,4 +113,5 @@ type Visitor interface {
 	visitExpressionStmt(*ExpressionStmt)
 	visitDeclarationStmt(*DeclarationStmt)
 	visitBlockStmt(*BlockStmt)
+	visitIfStmt(*IFStmt)
 }

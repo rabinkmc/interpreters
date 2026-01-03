@@ -261,7 +261,34 @@ func (p *Parser) Block() (Stmt, error) {
 
 }
 
+func (p *Parser) IfStmt() (Stmt, error) {
+	p.Consume(LEFT_BRACE, "Expect (.")
+	cond, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	p.Consume(RIGHT_BRACE, "Expect ).")
+	then_block, err := p.Statement()
+	if err != nil {
+		return nil, err
+	}
+	if p.Match(ELSE) {
+		else_block, err := p.Statement()
+		if err != nil {
+			return nil, err
+		}
+		return &IFStmt{cond, then_block, &else_block}, nil
+	}
+	return &IFStmt{cond, then_block, nil}, nil
+}
 func (p *Parser) Statement() (Stmt, error) {
+	if p.Match(IF) {
+		stmt, err := p.IfStmt()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
 	if p.Match(LEFT_BRACE) {
 		stmt, err := p.Block()
 		if err != nil {

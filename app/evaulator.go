@@ -251,6 +251,22 @@ func (e *Evaluator) visitBlockStmt(stmt *BlockStmt) {
 	e.env = previous
 }
 
+func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
+	previous := e.env
+	e.env = NewEnvironment(e.env)
+	e.env.values = make(map[string]any)
+	value := stmt.cond.accept(e)
+	if IsTruthy(value) {
+		stmt.then_block.accept(e)
+	} else {
+		if stmt.else_block != nil {
+			else_block := *stmt.else_block
+			else_block.accept(e)
+		}
+	}
+	e.env = previous
+}
+
 func handleEvaluate(source string) {
 	lexer := NewLexer(source)
 	tokens := lexer.ScanTokens()

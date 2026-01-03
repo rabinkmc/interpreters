@@ -76,6 +76,18 @@ func (p *AstPrinter) visitBlockStmt(stmt *BlockStmt) {
 	fmt.Printf(")\n")
 }
 
+func (p *AstPrinter) visitIfStmt(stmt *IFStmt) {
+	fmt.Printf("(If {\n")
+	stmt.then_block.accept(p)
+	fmt.Printf("} ")
+	else_block := *stmt.else_block
+	if else_block != nil {
+		else_block.accept(p)
+		fmt.Printf("else {\n")
+		fmt.Printf("}\n")
+	}
+}
+
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
