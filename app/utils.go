@@ -57,6 +57,8 @@ func PrintValue(value any) {
 		fmt.Println(value)
 	case float64:
 		fmt.Println(evalNumber(value.(float64)))
+	case int:
+		fmt.Println(value)
 	case nil:
 		fmt.Println("nil")
 	}

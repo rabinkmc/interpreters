@@ -221,7 +221,49 @@ func (p *Parser) Unary() (Expr, error) {
 		}
 		return &UnaryExpr{Expr: expr, Operator: operator}, nil
 	}
-	return p.Primary()
+	return p.Call()
+}
+
+func (p *Parser) Call() (Expr, error) {
+	expr, err := p.Primary()
+	if err != nil {
+		return nil, err
+	}
+	for true {
+		if p.Match(LEFT_PAREN) {
+			expr, err = p.FinishCall(expr)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			break
+		}
+	}
+	return expr, nil
+}
+func (p *Parser) FinishCall(expr Expr) (Expr, error) {
+	arguments := []Expr{}
+	if !p.Check(RIGHT_PAREN) {
+		for true {
+			expr, err := p.Expression()
+			if err != nil {
+				return nil, err
+			}
+			arguments = append(arguments, expr)
+			if !p.Match(COMMA) {
+				break
+			}
+		}
+	}
+	err := p.Consume(RIGHT_PAREN, "Expect ')' after arguments")
+	if err != nil {
+		return nil, err
+	}
+	return &CallExpr{
+		callee:    expr,
+		paren:     p.Previous(),
+		arguments: arguments,
+	}, nil
 }
 
 func (p *Parser) Primary() (Expr, error) {

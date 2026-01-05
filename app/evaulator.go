@@ -11,7 +11,8 @@ type Environment struct {
 }
 
 type Evaluator struct {
-	env *Environment
+	env    *Environment
+	global *Environment
 }
 
 type SematicError struct {
@@ -294,6 +295,20 @@ func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
 	e.env = previous
 }
 
+func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
+	fn := expr.callee.accept(e).(func() int)
+	values := fn()
+	return values
+}
+
+func NewEvaluator() *Evaluator {
+	evaluator := &Evaluator{}
+	evaluator.global = NewEnvironment(nil)
+	evaluator.env = evaluator.global
+	evaluator.global.values["clock"] = clock
+	return evaluator
+}
+
 func handleEvaluate(source string) {
 	lexer := NewLexer(source)
 	tokens := lexer.ScanTokens()
@@ -305,7 +320,7 @@ func handleEvaluate(source string) {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
 	}
-	evaluator := &Evaluator{env: NewEnvironment(nil)}
+	evaluator := NewEvaluator()
 	for _, stmt := range stmts {
 		stmt.accept(evaluator)
 	}

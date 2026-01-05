@@ -96,6 +96,9 @@ func (p *AstPrinter) visitWhileStmt(stmt *WhileStmt) {
 	stmt.body.accept(p)
 	fmt.Printf("} ")
 }
+func (p *AstPrinter) visitCallExpr(stmt *CallExpr) any {
+	return "call"
+}
 
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"

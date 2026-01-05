@@ -121,6 +121,16 @@ func (p *LogicalExpr) accept(visitor Visitor) any {
 	return visitor.visitLogicalExpr(p)
 }
 
+type CallExpr struct {
+	callee    Expr
+	paren     Token
+	arguments []Expr
+}
+
+func (p *CallExpr) accept(visitor Visitor) any {
+	return visitor.visitCallExpr(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -129,6 +139,7 @@ type Visitor interface {
 	visitVariableExpr(*VariableExpr) any
 	visitAssignExpr(*AssignExpr) any
 	visitLogicalExpr(*LogicalExpr) any
+	visitCallExpr(*CallExpr) any
 	visitPrintStmt(*PrintStmt)
 	visitExpressionStmt(*ExpressionStmt)
 	visitDeclarationStmt(*DeclarationStmt)
