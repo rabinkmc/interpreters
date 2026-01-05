@@ -289,7 +289,7 @@ func (p *Parser) Parse() ([]Stmt, error) {
 func (p *Parser) Block() (Stmt, error) {
 	statements := []Stmt{}
 	for !p.Check(RIGHT_BRACE) && !p.IsAtEnd() {
-		stmt, err := p.Statement()
+		stmt, err := p.Declaration()
 		if err != nil {
 			return nil, err
 		}

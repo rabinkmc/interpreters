@@ -158,7 +158,26 @@ while (foo < 3) print foo = foo + 1;
 
 func TestError1(t *testing.T) {
 	source := `
-for ({}; a < 2; a = a + 1) {}
+{
+  var baz = "before";
+
+  for (var baz = 0; baz < 1; baz = baz + 1) {
+    print baz;
+    var baz = -1;
+    print baz;
+  }
+}
+
+{
+  for (var baz = 0; baz > 0; baz = baz + 1) {}
+
+  var baz = "after";
+  print baz;
+
+  for (baz = 0; baz < 1; baz = baz + 1) {
+    print baz;
+  }
+}
 `
 	handleEvaluate(source)
 
