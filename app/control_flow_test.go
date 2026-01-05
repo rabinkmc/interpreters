@@ -155,3 +155,11 @@ while (foo < 3) print foo = foo + 1;
 `
 	handleEvaluate(source)
 }
+
+func TestError1(t *testing.T) {
+	source := `
+for ({}; a < 2; a = a + 1) {}
+`
+	handleEvaluate(source)
+
+}

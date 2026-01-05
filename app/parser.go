@@ -12,14 +12,14 @@ type Parser struct {
 
 type ParseError struct {
 	Line    int
-	Token   string
+	ch      string
 	Message string
 }
 
 func (e *ParseError) Error() string {
 	return fmt.Sprintf(
 		"[line %d] Error at %s: %s",
-		e.Line, e.Token, e.Message,
+		e.Line, e.ch, e.Message,
 	)
 }
 
@@ -82,7 +82,7 @@ func (p *Parser) Assignment() (Expr, error) {
 		}
 		return nil, &ParseError{
 			Line:    equals.line,
-			Token:   equals.lexeme,
+			ch:      fmt.Sprintf("'%s'", equals.lexeme),
 			Message: "Expect expression.",
 		}
 	}
@@ -248,7 +248,7 @@ func (p *Parser) Primary() (Expr, error) {
 	}
 	return nil, &ParseError{
 		Line:    p.Peek().line,
-		Token:   p.Peek().lexeme,
+		ch:      fmt.Sprintf("'%s'", p.Peek().lexeme),
 		Message: "Expect expression.",
 	}
 }
@@ -269,7 +269,7 @@ func (p *Parser) Consume(tokenType TokenType, msg string) error {
 	}
 	return &ParseError{
 		Line:    p.Peek().line,
-		Token:   ch,
+		ch:      ch,
 		Message: msg,
 	}
 }
@@ -277,7 +277,7 @@ func (p *Parser) Consume(tokenType TokenType, msg string) error {
 func (p *Parser) Parse() ([]Stmt, error) {
 	statements := []Stmt{}
 	for !p.IsAtEnd() {
-		stmt, err := p.Statement()
+		stmt, err := p.Declaration()
 		if err != nil {
 			return nil, err
 		}
@@ -421,6 +421,17 @@ func (p *Parser) ForStmt() (Stmt, error) {
 	}
 	return stmt, nil
 }
+func (p *Parser) Declaration() (Stmt, error) {
+	if p.Match(VAR) {
+		stmt, err := p.DeclarationStatement()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
+	return p.Statement()
+
+}
 func (p *Parser) Statement() (Stmt, error) {
 	if p.Match(FOR) {
 		stmt, err := p.ForStmt()
@@ -456,14 +467,6 @@ func (p *Parser) Statement() (Stmt, error) {
 			return nil, err
 		}
 		return stmt, nil
-	}
-	if p.Match(VAR) {
-		stmt, err := p.DeclarationStatement()
-		if err != nil {
-			return nil, err
-		}
-		return stmt, nil
-
 	}
 	stmt, err := p.ExpressionStatement()
 	if err != nil {
