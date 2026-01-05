@@ -296,7 +296,7 @@ func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
 }
 
 func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
-	fn := expr.callee.accept(e).(func() int)
+	fn := expr.callee.accept(e).(func() float64)
 	values := fn()
 	return values
 }

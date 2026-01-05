@@ -2,6 +2,6 @@ package main
 
 import "time"
 
-func clock() int {
-	return int(time.Now().Unix())
+func clock() float64 {
+	return float64(time.Now().Unix())
 }
