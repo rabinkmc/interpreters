@@ -132,8 +132,9 @@ func (p *CallExpr) accept(visitor Visitor) any {
 }
 
 type FuncStmt struct {
-	name Token
-	body Stmt
+	name       Token
+	parameters []Token
+	body       Stmt
 }
 
 func (p *FuncStmt) accept(visitor Visitor) {

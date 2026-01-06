@@ -311,7 +311,21 @@ func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
 			return "ERRR"
 		}
 	}
+	// caller has arguments that need to be passed to environment
+	// before passing to environment we have to make sure their arity matches
 	fn := value.(*FuncStmt)
+	arg_size := len(expr.arguments)
+	parameter_size := len(fn.parameters)
+	if arg_size != parameter_size {
+		fmt.Fprintf(os.Stderr, "Invalid argument size")
+		os.Exit(70)
+	}
+	i := 0
+	for i < arg_size {
+		name, arg := fn.parameters[i].lexeme, expr.arguments[i]
+		e.env.values[name] = arg.accept(e)
+		i++
+	}
 	fn.body.accept(e)
 	return nil
 }

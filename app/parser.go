@@ -467,15 +467,33 @@ func (p *Parser) FunctionStatement() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
+	parameters := []Token{}
+	if !p.Check(RIGHT_PAREN) {
+		for {
+			err := p.Consume(IDENTIFIER, "Expect parameter name")
+			if err != nil {
+				return nil, err
+			}
+			parameters = append(parameters, p.Previous())
+			if !p.Match(COMMA) {
+				break
+			}
+		}
+	}
 	err = p.Consume(RIGHT_PAREN, "Expect ')' after func declaration")
 	if err != nil {
 		return nil, err
 	}
-	body, err := p.Statement()
+	p.Consume(LEFT_BRACE, "Expect '{'")
+	body, err := p.Block()
 	if err != nil {
 		return nil, err
 	}
-	return &FuncStmt{name: identifier, body: body}, nil
+	return &FuncStmt{
+		name:       identifier,
+		body:       body,
+		parameters: parameters,
+	}, nil
 }
 
 func (p *Parser) Declaration() (Stmt, error) {
