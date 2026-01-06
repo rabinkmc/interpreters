@@ -94,7 +94,6 @@ func (p *Parser) LogicalOr() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	for p.Match(OR) {
 		operator := p.Previous()
 		right, err := p.LogicalAnd()
@@ -115,7 +114,6 @@ func (p *Parser) LogicalAnd() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	for p.Match(AND) {
 		operator := p.Previous()
 		right, err := p.Equality()
@@ -136,7 +134,6 @@ func (p *Parser) Equality() (Expr, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	for p.Match(BANG_EQUAL, EQUAL_EQUAL) {
 		operator := p.Previous()
 		right, err := p.Comparison()
@@ -316,18 +313,6 @@ func (p *Parser) Consume(tokenType TokenType, msg string) error {
 	}
 }
 
-func (p *Parser) Parse() ([]Stmt, error) {
-	statements := []Stmt{}
-	for !p.IsAtEnd() {
-		stmt, err := p.Declaration()
-		if err != nil {
-			return nil, err
-		}
-		statements = append(statements, stmt)
-	}
-	return statements, nil
-}
-
 func (p *Parser) Block() (Stmt, error) {
 	statements := []Stmt{}
 	for !p.Check(RIGHT_BRACE) && !p.IsAtEnd() {
@@ -342,7 +327,6 @@ func (p *Parser) Block() (Stmt, error) {
 		return nil, err
 	}
 	return &BlockStmt{statements}, nil
-
 }
 
 func (p *Parser) IfStmt() (Stmt, error) {
@@ -350,7 +334,6 @@ func (p *Parser) IfStmt() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	cond, err := p.Expression()
 	if err != nil {
 		return nil, err
@@ -378,7 +361,6 @@ func (p *Parser) WhileStmt() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	cond, err := p.Expression()
 	if err != nil {
 		return nil, err
@@ -463,6 +445,39 @@ func (p *Parser) ForStmt() (Stmt, error) {
 	}
 	return stmt, nil
 }
+func (p *Parser) FuncDeclaration() (Stmt, error) {
+	if p.Match(FUN) {
+		stmt, err := p.FunctionStatement()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
+	return p.Declaration()
+
+}
+
+func (p *Parser) FunctionStatement() (Stmt, error) {
+	err := p.Consume(IDENTIFIER, "Expect identifier")
+	identifier := p.Previous()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume(LEFT_PAREN, "Expect '(' after func declaration")
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume(RIGHT_PAREN, "Expect ')' after func declaration")
+	if err != nil {
+		return nil, err
+	}
+	body, err := p.Statement()
+	if err != nil {
+		return nil, err
+	}
+	return &FuncStmt{name: identifier, body: body}, nil
+}
+
 func (p *Parser) Declaration() (Stmt, error) {
 	if p.Match(VAR) {
 		stmt, err := p.DeclarationStatement()
@@ -472,8 +487,62 @@ func (p *Parser) Declaration() (Stmt, error) {
 		return stmt, nil
 	}
 	return p.Statement()
-
 }
+
+func (p *Parser) DeclarationStatement() (Stmt, error) {
+	err := p.Consume(IDENTIFIER, "Expect identifier after var")
+	if err != nil {
+		return nil, err
+	}
+	identifier := p.Previous().lexeme
+	var expr Expr
+	if p.Match(EQUAL) {
+		expr, err = p.Expression()
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		nil_token, _ := RESERVED_WORDS["nil"]
+		expr = &LiteralExpr{nil_token}
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
+	if err != nil {
+		return nil, err
+	}
+	return &DeclarationStmt{
+		identifier: identifier,
+		expr:       expr,
+	}, nil
+}
+
+func (p *Parser) PrintStatement() (Stmt, error) {
+	expr, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
+	if COMMAND == "run" {
+		if err != nil {
+			return nil, err
+		}
+	}
+	return &PrintStmt{expr}, nil
+}
+
+func (p *Parser) ExpressionStatement() (Stmt, error) {
+	expr, err := p.Expression()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
+	if COMMAND == "run" {
+		if err != nil {
+			return nil, err
+		}
+	}
+	return &ExpressionStmt{expr}, nil
+}
+
 func (p *Parser) Statement() (Stmt, error) {
 	if p.Match(FOR) {
 		stmt, err := p.ForStmt()
@@ -515,61 +584,18 @@ func (p *Parser) Statement() (Stmt, error) {
 		return nil, err
 	}
 	return stmt, nil
-
 }
 
-func (p *Parser) PrintStatement() (Stmt, error) {
-	expr, err := p.Expression()
-	if err != nil {
-		return nil, err
-	}
-	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
-	if COMMAND == "run" {
+func (p *Parser) Parse() ([]Stmt, error) {
+	statements := []Stmt{}
+	for !p.IsAtEnd() {
+		stmt, err := p.FuncDeclaration()
 		if err != nil {
 			return nil, err
 		}
+		statements = append(statements, stmt)
 	}
-	return &PrintStmt{expr}, nil
-}
-
-func (p *Parser) DeclarationStatement() (Stmt, error) {
-	err := p.Consume(IDENTIFIER, "Expect identifier after var")
-	if err != nil {
-		return nil, err
-	}
-	identifier := p.Previous().lexeme
-	var expr Expr
-	if p.Match(EQUAL) {
-		expr, err = p.Expression()
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		nil_token, _ := RESERVED_WORDS["nil"]
-		expr = &LiteralExpr{nil_token}
-	}
-	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
-	if err != nil {
-		return nil, err
-	}
-	return &DeclarationStmt{
-		identifier: identifier,
-		expr:       expr,
-	}, nil
-}
-
-func (p *Parser) ExpressionStatement() (Stmt, error) {
-	expr, err := p.Expression()
-	if err != nil {
-		return nil, err
-	}
-	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
-	if COMMAND == "run" {
-		if err != nil {
-			return nil, err
-		}
-	}
-	return &ExpressionStmt{expr}, nil
+	return statements, nil
 }
 
 func BuildSyntaxTree(tokens []Token) ([]Stmt, error) {

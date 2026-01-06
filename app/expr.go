@@ -131,6 +131,15 @@ func (p *CallExpr) accept(visitor Visitor) any {
 	return visitor.visitCallExpr(p)
 }
 
+type FuncStmt struct {
+	name Token
+	body Stmt
+}
+
+func (p *FuncStmt) accept(visitor Visitor) {
+	visitor.visitFuncStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -146,4 +155,5 @@ type Visitor interface {
 	visitBlockStmt(*BlockStmt)
 	visitIfStmt(*IFStmt)
 	visitWhileStmt(*WhileStmt)
+	visitFuncStmt(*FuncStmt)
 }

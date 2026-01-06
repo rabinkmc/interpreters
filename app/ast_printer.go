@@ -100,6 +100,9 @@ func (p *AstPrinter) visitCallExpr(stmt *CallExpr) any {
 	return "call"
 }
 
+func (p *AstPrinter) visitFuncStmt(stmt *FuncStmt) {
+}
+
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)

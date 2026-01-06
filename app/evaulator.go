@@ -296,16 +296,48 @@ func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
 }
 
 func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
-	fn := expr.callee.accept(e).(func() float64)
-	values := fn()
-	return values
+	previous := e.env
+	e.env = NewEnvironment(e.global)
+	x := expr.callee.(*VariableExpr)
+	value := expr.callee.accept(e)
+	identifier := x.name.lexeme
+	if e.IsBuiltin(identifier) {
+		switch identifier {
+		case "clock":
+			fn := value.(func() float64)
+			e.env = previous
+			return fn()
+		default:
+			return "ERRR"
+		}
+	}
+	fn := value.(*FuncStmt)
+	fn.body.accept(e)
+	return nil
+}
+
+func (e *Evaluator) visitFuncStmt(stmt *FuncStmt) {
+	identifier := stmt.name.lexeme
+	e.global.values[identifier] = stmt
+}
+
+func (e *Evaluator) IsBuiltin(key string) bool {
+	builtins := []string{"clock"}
+	for _, builtin := range builtins {
+		if builtin == key {
+			return true
+		}
+	}
+	return false
 }
 
 func NewEvaluator() *Evaluator {
 	evaluator := &Evaluator{}
 	evaluator.global = NewEnvironment(nil)
 	evaluator.env = evaluator.global
+	// builtin
 	evaluator.global.values["clock"] = clock
+	//
 	return evaluator
 }
 
