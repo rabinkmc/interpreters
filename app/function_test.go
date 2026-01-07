@@ -81,9 +81,9 @@ fun fib(n) {
 }
 
 var start = clock();
-fib(2)
-// print fib(10) == 55;
-// print (clock() - start) < 5; // 5 seconds
+fib(10)
+print fib(10) == 55;
+print (clock() - start) < 5; // 5 seconds
 `
 	handleEvaluate(source)
 }

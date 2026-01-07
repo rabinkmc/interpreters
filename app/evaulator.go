@@ -5,10 +5,54 @@ import (
 	"os"
 )
 
+type Callable interface {
+	Arity() int
+	Call(e *Evaluator, arguments []any) any
+}
+
 type Environment struct {
 	values    map[string]any
 	enclosing *Environment
 }
+
+type LoxFunction struct {
+	declaration *FuncStmt
+	closure     *Environment
+}
+
+func (f *LoxFunction) Arity() int {
+	return len(f.declaration.parameters)
+}
+
+func (f *LoxFunction) Call(e *Evaluator, arguments []any) (result any) {
+	env := NewEnvironment(f.closure)
+	for i, param := range f.declaration.parameters {
+		env.values[param.lexeme] = arguments[i]
+	}
+	previous := e.env
+	e.env = env
+	defer func() {
+		e.env = previous
+		if r := recover(); r != nil {
+			if ret, ok := r.(Return); ok {
+				result = ret.value
+			} else {
+				panic(r)
+			}
+		}
+	}()
+	f.declaration.body.accept(e)
+	return nil
+}
+
+func NewLoxFunction(f *FuncStmt, closure *Environment) *LoxFunction {
+	return &LoxFunction{
+		declaration: f,
+		closure:     closure,
+	}
+
+}
+
 type Return struct {
 	value any
 }
@@ -178,14 +222,10 @@ func (e *Evaluator) visitLiteralExpr(expr *LiteralExpr) any {
 	return expr.token.literal
 }
 func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
-	current := e.env
-	for e.env != nil {
-		value, exists := e.env.values[expr.name.lexeme]
-		if exists {
-			e.env = current
+	for env := e.env; env != nil; env = env.enclosing {
+		if value, exists := env.values[expr.name.lexeme]; exists {
 			return value
 		}
-		e.env = e.env.enclosing
 	}
 	return &SematicError{
 		Line:    expr.name.line,
@@ -248,7 +288,9 @@ func (e *Evaluator) visitDeclarationStmt(stmt *DeclarationStmt) {
 func (e *Evaluator) visitBlockStmt(stmt *BlockStmt) {
 	previous := e.env
 	e.env = NewEnvironment(e.env)
-	e.env.values = make(map[string]any)
+	defer func() {
+		e.env = previous
+	}()
 	for _, stmt := range stmt.stmts {
 		stmt.accept(e)
 	}
@@ -293,52 +335,29 @@ func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
 }
 
 func (e *Evaluator) visitCallExpr(expr *CallExpr) (result any) {
-	e.env = NewEnvironment(e.global)
-	previous := e.env
-	callee := expr.callee.(*VariableExpr)
-	value := expr.callee.accept(e)
-	identifier := callee.name.lexeme
-	if e.IsBuiltin(identifier) {
-		switch identifier {
-		case "clock":
-			fn := value.(func() float64)
-			e.env = previous
-			return fn()
-		default:
-			return "ERRR"
-		}
-	}
-	// caller has arguments that need to be passed to environment
-	// before passing to environment we have to make sure their arity matches
-	fn := value.(*FuncStmt)
-	arg_size := len(expr.arguments)
-	parameter_size := len(fn.parameters)
-	if arg_size != parameter_size {
-		fmt.Fprintf(os.Stderr, "Invalid argument size")
+	callee := expr.callee.accept(e)
+	fn, ok := callee.(Callable)
+	if !ok {
+		fmt.Fprintf(os.Stderr, "Can only call functions\n")
 		os.Exit(70)
 	}
-	i := 0
-	for i < arg_size {
-		name, arg := fn.parameters[i].lexeme, expr.arguments[i]
-		e.env.values[name] = arg.accept(e)
-		i++
+	if len(expr.arguments) != fn.Arity() {
+		fmt.Fprintf(os.Stderr, "Invalid argument size\n")
+		os.Exit(70)
 	}
-	defer func() {
-		if r := recover(); r != nil {
-			if ret, ok := r.(Return); ok {
-				result = ret.value
-			} else {
-				panic(r)
-			}
-		}
-	}()
-	fn.body.accept(e)
-	return nil
+	args := make([]any, 0, len(expr.arguments))
+	for _, arg := range expr.arguments {
+		args = append(args, arg.accept(e))
+	}
+	return fn.Call(e, args)
 }
 
 func (e *Evaluator) visitFuncStmt(stmt *FuncStmt) {
-	identifier := stmt.name.lexeme
-	e.global.values[identifier] = stmt
+	function := &LoxFunction{
+		declaration: stmt,
+		closure:     e.env,
+	}
+	e.env.values[stmt.name.lexeme] = function
 }
 
 func (e *Evaluator) visitReturnStmt(stmt *ReturnStmt) {
@@ -362,10 +381,8 @@ func (e *Evaluator) IsBuiltin(key string) bool {
 func NewEvaluator() *Evaluator {
 	evaluator := &Evaluator{}
 	evaluator.global = NewEnvironment(nil)
+	evaluator.global.values["clock"] = Clock{}
 	evaluator.env = evaluator.global
-	// builtin
-	evaluator.global.values["clock"] = clock
-	//
 	return evaluator
 }
 

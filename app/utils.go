@@ -61,9 +61,10 @@ func PrintValue(value any) {
 		fmt.Println(value)
 	case nil:
 		fmt.Println("nil")
-	case *FuncStmt:
-		val := value.(*FuncStmt)
-		fmt.Printf("<fn %s>\n", val.name.lexeme)
+	case *LoxFunction:
+		f := value.(*LoxFunction)
+		declaration := f.declaration
+		fmt.Printf("<fn %s>\n", declaration.name.lexeme)
 	}
 }
 func TokenName(token_type TokenType) string {
