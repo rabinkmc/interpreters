@@ -141,6 +141,14 @@ func (p *FuncStmt) accept(visitor Visitor) {
 	visitor.visitFuncStmt(p)
 }
 
+type ReturnStmt struct {
+	expr Expr
+}
+
+func (p *ReturnStmt) accept(visitor Visitor) {
+	visitor.visitReturnStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -157,4 +165,5 @@ type Visitor interface {
 	visitIfStmt(*IFStmt)
 	visitWhileStmt(*WhileStmt)
 	visitFuncStmt(*FuncStmt)
+	visitReturnStmt(*ReturnStmt)
 }

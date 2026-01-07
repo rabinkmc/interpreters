@@ -101,6 +101,11 @@ func (p *AstPrinter) visitCallExpr(stmt *CallExpr) any {
 }
 
 func (p *AstPrinter) visitFuncStmt(stmt *FuncStmt) {
+	fmt.Println("func declaration")
+}
+
+func (p *AstPrinter) visitReturnStmt(stmt *ReturnStmt) {
+	fmt.Println("return stmt")
 }
 
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {

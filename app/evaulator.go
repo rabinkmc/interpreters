@@ -9,6 +9,9 @@ type Environment struct {
 	values    map[string]any
 	enclosing *Environment
 }
+type Return struct {
+	value any
+}
 
 type Evaluator struct {
 	env    *Environment
@@ -272,8 +275,6 @@ func (e *Evaluator) visitLogicalExpr(expr *LogicalExpr) any {
 }
 
 func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
-	previous := e.env
-	e.env = NewEnvironment(e.env)
 	value := stmt.cond.accept(e)
 	if IsTruthy(value) {
 		stmt.then_block.accept(e)
@@ -283,24 +284,20 @@ func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 			else_block.accept(e)
 		}
 	}
-	e.env = previous
 }
 
 func (e *Evaluator) visitWhileStmt(stmt *WhileStmt) {
-	previous := e.env
-	e.env = NewEnvironment(e.env)
 	for IsTruthy(stmt.cond.accept(e)) {
 		stmt.body.accept(e)
 	}
-	e.env = previous
 }
 
-func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
-	previous := e.env
+func (e *Evaluator) visitCallExpr(expr *CallExpr) (result any) {
 	e.env = NewEnvironment(e.global)
-	x := expr.callee.(*VariableExpr)
+	previous := e.env
+	callee := expr.callee.(*VariableExpr)
 	value := expr.callee.accept(e)
-	identifier := x.name.lexeme
+	identifier := callee.name.lexeme
 	if e.IsBuiltin(identifier) {
 		switch identifier {
 		case "clock":
@@ -326,6 +323,15 @@ func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
 		e.env.values[name] = arg.accept(e)
 		i++
 	}
+	defer func() {
+		if r := recover(); r != nil {
+			if ret, ok := r.(Return); ok {
+				result = ret.value
+			} else {
+				panic(r)
+			}
+		}
+	}()
 	fn.body.accept(e)
 	return nil
 }
@@ -333,6 +339,14 @@ func (e *Evaluator) visitCallExpr(expr *CallExpr) any {
 func (e *Evaluator) visitFuncStmt(stmt *FuncStmt) {
 	identifier := stmt.name.lexeme
 	e.global.values[identifier] = stmt
+}
+
+func (e *Evaluator) visitReturnStmt(stmt *ReturnStmt) {
+	var value any = nil
+	if stmt.expr != nil {
+		value = stmt.expr.accept(e)
+	}
+	panic(Return{value: value})
 }
 
 func (e *Evaluator) IsBuiltin(key string) bool {

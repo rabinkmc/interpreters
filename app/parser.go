@@ -560,8 +560,30 @@ func (p *Parser) ExpressionStatement() (Stmt, error) {
 	}
 	return &ExpressionStmt{expr}, nil
 }
+func (p *Parser) ReturnStmt() (Stmt, error) {
+	var expr Expr = nil
+	var err error
+	if !p.Check(SEMICOLON) {
+		expr, err = p.Expression()
+		if err != nil {
+			return nil, err
+		}
+	}
+	err = p.Consume(SEMICOLON, "Expect ';' after expression.")
+	if err != nil {
+		return nil, err
+	}
+	return &ReturnStmt{expr: expr}, nil
+}
 
 func (p *Parser) Statement() (Stmt, error) {
+	if p.Match(RETURN) {
+		stmt, err := p.ReturnStmt()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
 	if p.Match(FOR) {
 		stmt, err := p.ForStmt()
 		if err != nil {
