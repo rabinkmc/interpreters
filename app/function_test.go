@@ -87,3 +87,18 @@ print (clock() - start) < 5; // 5 seconds
 `
 	handleEvaluate(source)
 }
+
+func TestFn7(t *testing.T) {
+	source := `
+fun makeGreeter() {
+  fun greet(name) {
+    print "Hello " + name;
+  }
+  return greet;
+}
+
+var sayHello = makeGreeter();
+sayHello("Bob");
+`
+	handleEvaluate(source)
+}
