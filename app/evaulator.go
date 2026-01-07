@@ -15,6 +15,24 @@ type Environment struct {
 	enclosing *Environment
 }
 
+func (e *Environment) getAt(distance int, name string) any {
+	env := e.ancestor(distance)
+	return env.values[name]
+}
+
+func (e *Environment) assignAt(distance int, name Token, value any) {
+	env := e.ancestor(distance)
+	env.values[name.lexeme] = value
+
+}
+func (e *Environment) ancestor(distance int) *Environment {
+	environment := e
+	for i := 0; i < distance; i++ {
+		environment = environment.enclosing
+	}
+	return environment
+}
+
 type LoxFunction struct {
 	declaration *FuncStmt
 	closure     *Environment
@@ -50,7 +68,6 @@ func NewLoxFunction(f *FuncStmt, closure *Environment) *LoxFunction {
 		declaration: f,
 		closure:     closure,
 	}
-
 }
 
 type Return struct {
@@ -60,6 +77,7 @@ type Return struct {
 type Evaluator struct {
 	env    *Environment
 	global *Environment
+	locals map[Expr]int
 }
 
 type SematicError struct {
@@ -221,34 +239,42 @@ func (e *Evaluator) visitGroupExpr(expr *GroupExpr) any {
 func (e *Evaluator) visitLiteralExpr(expr *LiteralExpr) any {
 	return expr.token.literal
 }
-func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
-	for env := e.env; env != nil; env = env.enclosing {
-		if value, exists := env.values[expr.name.lexeme]; exists {
-			return value
-		}
+
+func (e *Evaluator) LookupVariable(name Token, expr Expr) any {
+	distance, exists := e.locals[expr]
+	if exists {
+		return e.env.getAt(distance, name.lexeme)
+	}
+	if value, exists := e.global.values[name.lexeme]; exists {
+		return value
 	}
 	return &SematicError{
-		Line:    expr.name.line,
-		Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+		Line:    name.line,
+		Message: fmt.Sprintf("Undefined variable '%s'.", name.lexeme),
 	}
 }
 
+func (e *Evaluator) visitVariableExpr(expr *VariableExpr) any {
+	return e.LookupVariable(expr.name, expr)
+}
+
 func (e *Evaluator) visitAssignExpr(expr *AssignExpr) any {
-	inner := expr.value.accept(e)
-	current := e.env
-	for e.env != nil {
-		_, exists := e.env.values[expr.name.lexeme]
+	value := expr.value.accept(e)
+	distance, exists := e.locals[expr]
+	if exists {
+		e.env.assignAt(distance, expr.name, value)
+		return value
+	} else {
+		_, exists := e.global.values[expr.name.lexeme]
 		if exists {
-			e.env.values[expr.name.lexeme] = inner
-			e.env = current
-			return inner
+			e.global.values[expr.name.lexeme] = value
+			return value
+		} else {
+			return &SematicError{
+				Line:    expr.name.line,
+				Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
+			}
 		}
-		e.env = e.env.enclosing
-	}
-	e.env = current
-	return &SematicError{
-		Line:    expr.name.line,
-		Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
 	}
 }
 
@@ -282,7 +308,7 @@ func (e *Evaluator) visitDeclarationStmt(stmt *DeclarationStmt) {
 		fmt.Fprintf(os.Stderr, "%v\n", value.(*SematicError))
 		os.Exit(70)
 	}
-	e.env.values[identifier] = value
+	e.env.values[identifier.lexeme] = value
 }
 
 func (e *Evaluator) visitBlockStmt(stmt *BlockStmt) {
@@ -322,7 +348,7 @@ func (e *Evaluator) visitIfStmt(stmt *IFStmt) {
 		stmt.then_block.accept(e)
 	} else {
 		if stmt.else_block != nil {
-			else_block := *stmt.else_block
+			else_block := stmt.else_block
 			else_block.accept(e)
 		}
 	}
@@ -378,10 +404,15 @@ func (e *Evaluator) IsBuiltin(key string) bool {
 	return false
 }
 
+func (e *Evaluator) Resolve(expr Expr, depth int) {
+	e.locals[expr] = depth
+}
+
 func NewEvaluator() *Evaluator {
 	evaluator := &Evaluator{}
 	evaluator.global = NewEnvironment(nil)
 	evaluator.global.values["clock"] = Clock{}
+	evaluator.locals = make(map[Expr]int)
 	evaluator.env = evaluator.global
 	return evaluator
 }
@@ -393,11 +424,15 @@ func handleEvaluate(source string) {
 		os.Exit(65)
 	}
 	stmts, err := BuildSyntaxTree(tokens)
+	evaluator := NewEvaluator()
+	resolver := NewResolver(evaluator)
+	for _, stmt := range stmts {
+		stmt.accept(resolver)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(65)
 	}
-	evaluator := NewEvaluator()
 	for _, stmt := range stmts {
 		stmt.accept(evaluator)
 	}

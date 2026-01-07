@@ -84,7 +84,7 @@ func (p *AstPrinter) visitIfStmt(stmt *IFStmt) {
 	fmt.Printf("(If {\n")
 	stmt.then_block.accept(p)
 	fmt.Printf("} ")
-	else_block := *stmt.else_block
+	else_block := stmt.else_block
 	if else_block != nil {
 		else_block.accept(p)
 		fmt.Printf("else {\n")
@@ -109,6 +109,6 @@ func (p *AstPrinter) visitReturnStmt(stmt *ReturnStmt) {
 }
 
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
-	value := "(var " + stmt.identifier + " " + stmt.expr.accept(p).(string) + ")"
+	value := "(var " + stmt.identifier.lexeme + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
 }

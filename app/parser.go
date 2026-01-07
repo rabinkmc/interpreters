@@ -330,7 +330,8 @@ func (p *Parser) Block() (Stmt, error) {
 }
 
 func (p *Parser) IfStmt() (Stmt, error) {
-	err := p.Consume(LEFT_PAREN, "Expect (.")
+	var err error
+	err = p.Consume(LEFT_PAREN, "Expect (.")
 	if err != nil {
 		return nil, err
 	}
@@ -346,14 +347,14 @@ func (p *Parser) IfStmt() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
+	var else_block Stmt = nil
 	if p.Match(ELSE) {
-		else_block, err := p.Statement()
+		else_block, err = p.Statement()
 		if err != nil {
 			return nil, err
 		}
-		return &IFStmt{cond, then_block, &else_block}, nil
 	}
-	return &IFStmt{cond, then_block, nil}, nil
+	return &IFStmt{cond, then_block, else_block}, nil
 }
 
 func (p *Parser) WhileStmt() (Stmt, error) {
@@ -512,7 +513,7 @@ func (p *Parser) DeclarationStatement() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
-	identifier := p.Previous().lexeme
+	identifier := p.Previous()
 	var expr Expr
 	if p.Match(EQUAL) {
 		expr, err = p.Expression()

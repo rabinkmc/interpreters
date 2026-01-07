@@ -76,7 +76,7 @@ func (p *ExpressionStmt) accept(visitor Visitor) {
 }
 
 type DeclarationStmt struct {
-	identifier string
+	identifier Token
 	expr       Expr
 }
 
@@ -95,7 +95,7 @@ func (p *BlockStmt) accept(visitor Visitor) {
 type IFStmt struct {
 	cond       Expr
 	then_block Stmt
-	else_block *Stmt
+	else_block Stmt
 }
 
 func (p *IFStmt) accept(visitor Visitor) {
