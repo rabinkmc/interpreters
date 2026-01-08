@@ -97,6 +97,10 @@ func (r *Resolver) Declare(name Token) {
 		return
 	}
 	scope := r.scopes[len(r.scopes)-1]
+	if _, exists := scope[name.lexeme]; exists {
+		fmt.Fprintf(os.Stderr, "Already a variable with this name in this scope.\n")
+		os.Exit(65)
+	}
 	scope[name.lexeme] = false
 
 }

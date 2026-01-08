@@ -75,3 +75,13 @@ var count = 0;
 `
 	handleEvaluate(source)
 }
+
+func TestR4(t *testing.T) {
+	source := `
+{
+	var a = "rabin";
+	var a = "ayid";
+}
+`
+	handleEvaluate(source)
+}
