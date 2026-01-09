@@ -108,6 +108,10 @@ func (p *AstPrinter) visitReturnStmt(stmt *ReturnStmt) {
 	fmt.Println("return stmt")
 }
 
+func (p *AstPrinter) visitClassStmt(stmt *ClassStmt) {
+	fmt.Println("class stmt")
+}
+
 func (p *AstPrinter) visitDeclarationStmt(stmt *DeclarationStmt) {
 	value := "(var " + stmt.identifier.lexeme + " " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)

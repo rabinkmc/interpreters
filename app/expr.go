@@ -149,6 +149,15 @@ func (p *ReturnStmt) accept(visitor Visitor) {
 	visitor.visitReturnStmt(p)
 }
 
+type ClassStmt struct {
+	name    Token
+	methods []*FuncStmt
+}
+
+func (p *ClassStmt) accept(visitor Visitor) {
+	visitor.visitClassStmt(p)
+}
+
 type Visitor interface {
 	visitBinaryExpr(*BinaryExpr) any
 	visitGroupExpr(*GroupExpr) any
@@ -159,11 +168,12 @@ type Visitor interface {
 	visitLogicalExpr(*LogicalExpr) any
 	visitCallExpr(*CallExpr) any
 	visitPrintStmt(*PrintStmt)
-	visitExpressionStmt(*ExpressionStmt)
+	visitClassStmt(*ClassStmt)
+	visitFuncStmt(*FuncStmt)
 	visitDeclarationStmt(*DeclarationStmt)
 	visitBlockStmt(*BlockStmt)
 	visitIfStmt(*IFStmt)
 	visitWhileStmt(*WhileStmt)
-	visitFuncStmt(*FuncStmt)
+	visitExpressionStmt(*ExpressionStmt)
 	visitReturnStmt(*ReturnStmt)
 }

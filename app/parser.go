@@ -15,6 +15,16 @@ type ParseError struct {
 	ch      string
 	Message string
 }
+type LoxClass struct {
+	name string
+}
+
+func NewLoxClass(name string) *LoxClass {
+	return &LoxClass{name: name}
+}
+func (l *LoxClass) String() string {
+	return l.name
+}
 
 func (e *ParseError) Error() string {
 	return fmt.Sprintf(
@@ -446,6 +456,51 @@ func (p *Parser) ForStmt() (Stmt, error) {
 	}
 	return stmt, nil
 }
+
+func (p *Parser) ClassStatement() (Stmt, error) {
+	err := p.Consume(IDENTIFIER, "Expect class name.")
+	name := p.Previous()
+	if err != nil {
+		return nil, err
+	}
+	err = p.Consume(LEFT_BRACE, "Expect '{' before class body.")
+	if err != nil {
+		return nil, err
+	}
+	methods := []*FuncStmt{}
+	for !p.Check(RIGHT_BRACE) && !p.IsAtEnd() {
+		stmt, err := p.FunctionStatement()
+		if err != nil {
+			return nil, err
+		}
+		func_stmt, ok := stmt.(*FuncStmt)
+		if !ok {
+			panic("Should be func stmt")
+		}
+		methods = append(methods, func_stmt)
+	}
+	err = p.Consume(RIGHT_BRACE, "Expect '}' after class body.")
+	if err != nil {
+		return nil, err
+	}
+	return &ClassStmt{
+		name:    name,
+		methods: methods,
+	}, nil
+
+}
+
+func (p *Parser) ClassDeclaration() (Stmt, error) {
+	if p.Match(CLASS) {
+		stmt, err := p.ClassStatement()
+		if err != nil {
+			return nil, err
+		}
+		return stmt, nil
+	}
+	return p.FuncDeclaration()
+}
+
 func (p *Parser) FuncDeclaration() (Stmt, error) {
 	if p.Match(FUN) {
 		stmt, err := p.FunctionStatement()
@@ -455,7 +510,6 @@ func (p *Parser) FuncDeclaration() (Stmt, error) {
 		return stmt, nil
 	}
 	return p.Declaration()
-
 }
 
 func (p *Parser) FunctionStatement() (Stmt, error) {
@@ -630,7 +684,7 @@ func (p *Parser) Statement() (Stmt, error) {
 func (p *Parser) Parse() ([]Stmt, error) {
 	statements := []Stmt{}
 	for !p.IsAtEnd() {
-		stmt, err := p.FuncDeclaration()
+		stmt, err := p.ClassDeclaration()
 		if err != nil {
 			return nil, err
 		}

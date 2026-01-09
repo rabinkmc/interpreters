@@ -46,6 +46,8 @@ func evalNumber(v float64) string {
 	return strconv.FormatFloat(v, 'f', -1, 64)
 }
 
+// implement String interface on all types
+// this removes switch cases
 func PrintValue(value any) {
 	switch value.(type) {
 	case *SematicError:
@@ -65,6 +67,8 @@ func PrintValue(value any) {
 		f := value.(*LoxFunction)
 		declaration := f.declaration
 		fmt.Printf("<fn %s>\n", declaration.name.lexeme)
+	case *LoxClass:
+		fmt.Println(value)
 	}
 }
 func TokenName(token_type TokenType) string {

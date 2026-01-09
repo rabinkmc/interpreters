@@ -400,14 +400,9 @@ func (e *Evaluator) visitReturnStmt(stmt *ReturnStmt) {
 	panic(Return{value: value})
 }
 
-func (e *Evaluator) IsBuiltin(key string) bool {
-	builtins := []string{"clock"}
-	for _, builtin := range builtins {
-		if builtin == key {
-			return true
-		}
-	}
-	return false
+func (e *Evaluator) visitClassStmt(stmt *ClassStmt) {
+	klass := NewLoxClass(stmt.name.lexeme)
+	e.env.values[stmt.name.lexeme] = klass
 }
 
 func (e *Evaluator) Resolve(expr Expr, depth int) {

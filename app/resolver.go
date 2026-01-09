@@ -199,3 +199,8 @@ func (r *Resolver) visitReturnStmt(stmt *ReturnStmt) {
 		stmt.expr.accept(r)
 	}
 }
+
+func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
+	r.Declare(stmt.name)
+	r.Define(stmt.name)
+}
