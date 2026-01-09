@@ -97,7 +97,7 @@ func IsTruthy(value any) bool {
 		return value.(float64) != 0
 	case nil:
 		return false
-	case LoxInstance:
+	case *LoxInstance:
 		return true
 	}
 	return false
