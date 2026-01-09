@@ -300,7 +300,7 @@ func TestScope5(t *testing.T) {
 	var hello = "outer hello";
 	var foo = "outer foo";
 	{
-	   hello = "modified hello";
+	   hello = "modified hello world";
 	   var foo = "inner foo";
 	   print hello;
 	   print foo;
