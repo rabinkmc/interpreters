@@ -26,6 +26,25 @@ func (expr *UnaryExpr) accept(visitor Visitor) any {
 	return visitor.visitUnaryExpr(expr)
 }
 
+type GetExpr struct {
+	object Expr
+	name   Token
+}
+
+func (expr *GetExpr) accept(visitor Visitor) any {
+	return visitor.visitGetExpr(expr)
+}
+
+type SetExpr struct {
+	object Expr
+	name   Token
+	value  Expr
+}
+
+func (expr *SetExpr) accept(visitor Visitor) any {
+	return visitor.visitSetExpr(expr)
+}
+
 type GroupExpr struct {
 	Expr []Expr
 }
@@ -167,6 +186,8 @@ type Visitor interface {
 	visitAssignExpr(*AssignExpr) any
 	visitLogicalExpr(*LogicalExpr) any
 	visitCallExpr(*CallExpr) any
+	visitGetExpr(*GetExpr) any
+	visitSetExpr(*SetExpr) any
 	visitPrintStmt(*PrintStmt)
 	visitClassStmt(*ClassStmt)
 	visitFuncStmt(*FuncStmt)

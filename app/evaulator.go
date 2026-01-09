@@ -10,13 +10,34 @@ type Callable interface {
 	Call(e *Evaluator, arguments []any) any
 }
 
+type SematicError struct {
+	Line    int
+	Message string
+}
+
 type LoxInstance struct {
-	class *LoxClass
+	class  *LoxClass
+	fields map[string]any
+}
+
+func (self *LoxInstance) get(name Token) any {
+	if value, ok := self.fields[name.lexeme]; ok {
+		return value
+	}
+	return &SematicError{
+		Line:    name.line,
+		Message: "Undefined property '" + name.lexeme + "'.",
+	}
+}
+
+func (self *LoxInstance) set(name Token, value any) {
+	self.fields[name.lexeme] = value
 }
 
 func NewLoxInstance(class *LoxClass) *LoxInstance {
 	return &LoxInstance{
-		class: class,
+		class:  class,
+		fields: make(map[string]any),
 	}
 }
 
@@ -117,11 +138,6 @@ type Evaluator struct {
 	env    *Environment
 	global *Environment
 	locals map[Expr]int
-}
-
-type SematicError struct {
-	Line    int
-	Message string
 }
 
 func NewEnvironment(enclosing *Environment) *Environment {
@@ -314,6 +330,30 @@ func (e *Evaluator) visitAssignExpr(expr *AssignExpr) any {
 				Message: fmt.Sprintf("Undefined variable '%s'.", expr.name.lexeme),
 			}
 		}
+	}
+}
+
+func (e *Evaluator) visitGetExpr(expr *GetExpr) any {
+	object := expr.object.accept(e)
+	if object, ok := object.(*LoxInstance); ok {
+		return object.get(expr.name)
+	}
+	return &SematicError{
+		Line:    expr.name.line,
+		Message: "Only instances have properties",
+	}
+}
+
+func (e *Evaluator) visitSetExpr(expr *SetExpr) any {
+	object := expr.object.accept(e)
+	if object, ok := object.(*LoxInstance); ok {
+		value := expr.value.accept(e)
+		object.set(expr.name, value)
+		return value
+	}
+	return &SematicError{
+		Line:    expr.name.line,
+		Message: "Only instances have fields",
 	}
 }
 

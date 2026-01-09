@@ -80,6 +80,14 @@ func (p *Parser) Assignment() (Expr, error) {
 				value: rvalue,
 			}, nil
 		}
+		if get, ok := lvalue.(*GetExpr); ok {
+			return &SetExpr{
+				get.object,
+				get.name,
+				rvalue,
+			}, nil
+
+		}
 		return nil, &ParseError{
 			Line:    equals.line,
 			ch:      fmt.Sprintf("'%s'", equals.lexeme),
@@ -232,6 +240,14 @@ func (p *Parser) Call() (Expr, error) {
 			if err != nil {
 				return nil, err
 			}
+		} else if p.Match(DOT) {
+			err := p.Consume(IDENTIFIER, "Expect property name after '.'.")
+			if err != nil {
+				return nil, err
+			}
+			name := p.Previous()
+			expr = &GetExpr{expr, name}
+
 		} else {
 			break
 		}

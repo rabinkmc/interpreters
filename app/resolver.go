@@ -200,6 +200,17 @@ func (r *Resolver) visitReturnStmt(stmt *ReturnStmt) {
 	}
 }
 
+func (r *Resolver) visitGetExpr(expr *GetExpr) any {
+	expr.object.accept(r)
+	return nil
+}
+
+func (r *Resolver) visitSetExpr(expr *SetExpr) any {
+	expr.value.accept(r)
+	expr.object.accept(r)
+	return nil
+}
+
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.Declare(stmt.name)
 	r.Define(stmt.name)
