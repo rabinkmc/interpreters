@@ -114,8 +114,7 @@ func (r *Resolver) Define(name Token) {
 }
 
 func (r *Resolver) BeginScope() {
-	dict := make(map[string]bool)
-	r.scopes = append(r.scopes, dict)
+	r.scopes = append(r.scopes, make(map[string]bool))
 }
 
 func (r *Resolver) EndScope() {
@@ -169,7 +168,13 @@ func (r *Resolver) ResolveFunction(function *FuncStmt) {
 		r.Declare(param)
 		r.Define(param)
 	}
-	function.body.accept(r)
+	block, ok := function.body.(*BlockStmt)
+	if !ok {
+		panic("should be block")
+	}
+	for _, stmt := range block.stmts {
+		stmt.accept(r)
+	}
 	r.EndScope()
 }
 

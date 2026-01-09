@@ -59,7 +59,13 @@ func (f *LoxFunction) Call(e *Evaluator, arguments []any) (result any) {
 			}
 		}
 	}()
-	f.declaration.body.accept(e)
+	block, ok := f.declaration.body.(*BlockStmt)
+	if !ok {
+		panic("should be block")
+	}
+	for _, stmt := range block.stmts {
+		stmt.accept(e)
+	}
 	return nil
 }
 

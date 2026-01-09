@@ -85,3 +85,41 @@ func TestR4(t *testing.T) {
 `
 	handleEvaluate(source)
 }
+
+func TestR5(t *testing.T) {
+	source := `
+var x = "global";
+fun outer() {
+  var x = "outer";
+
+  fun middle() {
+    fun inner() {
+      print x; // Should capture "outer"
+    }
+
+    inner(); // Should print "outer"
+
+    // This variable declaration shouldn't affect
+    // the usage in 'inner' above.
+    var x = "middle";
+
+    inner(); // Should still print "outer"
+  }
+
+  middle();
+}
+
+outer();
+`
+	handleEvaluate(source)
+}
+
+func TestR6(t *testing.T) {
+	source := `
+fun foo(a) {
+  var a = "hello";
+}
+foo("rabin")
+`
+	handleEvaluate(source)
+}
