@@ -24,6 +24,10 @@ func (self *LoxInstance) get(name Token) any {
 	if value, ok := self.fields[name.lexeme]; ok {
 		return value
 	}
+	method := self.class.FindMethod(name.lexeme)
+	if method != nil {
+		return method
+	}
 	return &SematicError{
 		Line:    name.line,
 		Message: "Undefined property '" + name.lexeme + "'.",
@@ -46,7 +50,15 @@ func (i *LoxInstance) String() string {
 }
 
 type LoxClass struct {
-	name string
+	name    string
+	methods map[string]*LoxFunction
+}
+
+func (class *LoxClass) FindMethod(name string) *LoxFunction {
+	if method, exists := class.methods[name]; exists {
+		return method
+	}
+	return nil
 }
 
 func (class *LoxClass) Arity() int {
@@ -57,8 +69,8 @@ func (class *LoxClass) Call(e *Evaluator, arguments []any) any {
 	return NewLoxInstance(class)
 }
 
-func NewLoxClass(name string) *LoxClass {
-	return &LoxClass{name: name}
+func NewLoxClass(name string, methods map[string]*LoxFunction) *LoxClass {
+	return &LoxClass{name: name, methods: methods}
 }
 func (c *LoxClass) String() string {
 	return c.name
@@ -458,10 +470,7 @@ func (e *Evaluator) visitCallExpr(expr *CallExpr) (result any) {
 }
 
 func (e *Evaluator) visitFuncStmt(stmt *FuncStmt) {
-	function := &LoxFunction{
-		declaration: stmt,
-		closure:     e.env,
-	}
+	function := NewLoxFunction(stmt, e.env)
 	e.env.values[stmt.name.lexeme] = function
 }
 
@@ -474,7 +483,12 @@ func (e *Evaluator) visitReturnStmt(stmt *ReturnStmt) {
 }
 
 func (e *Evaluator) visitClassStmt(stmt *ClassStmt) {
-	klass := NewLoxClass(stmt.name.lexeme)
+	methods := make(map[string]*LoxFunction)
+	for _, method := range stmt.methods {
+		function := NewLoxFunction(method, e.env)
+		methods[method.name.lexeme] = function
+	}
+	klass := NewLoxClass(stmt.name.lexeme, methods)
 	e.env.values[stmt.name.lexeme] = klass
 }
 

@@ -10,6 +10,7 @@ type FunctionType int
 const (
 	NONE_FUNCTION FunctionType = iota
 	IS_FUNCTION
+	METHOD_FUNCTION
 )
 
 type Resolver struct {
@@ -213,5 +214,9 @@ func (r *Resolver) visitSetExpr(expr *SetExpr) any {
 
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.Declare(stmt.name)
+	for _, method := range stmt.methods {
+		declaration := METHOD_FUNCTION
+		r.ResolveFunction(method, declaration)
+	}
 	r.Define(stmt.name)
 }
