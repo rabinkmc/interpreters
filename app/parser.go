@@ -326,7 +326,7 @@ func (p *Parser) Consume(tokenType TokenType, msg string) error {
 func (p *Parser) Block() (Stmt, error) {
 	statements := []Stmt{}
 	for !p.Check(RIGHT_BRACE) && !p.IsAtEnd() {
-		stmt, err := p.FuncDeclaration()
+		stmt, err := p.ClassDeclaration()
 		if err != nil {
 			return nil, err
 		}
