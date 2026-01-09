@@ -69,6 +69,8 @@ func PrintValue(value any) {
 		fmt.Printf("<fn %s>\n", declaration.name.lexeme)
 	case *LoxClass:
 		fmt.Println(value)
+	case *LoxInstance:
+		fmt.Println(value)
 	}
 }
 func TokenName(token_type TokenType) string {

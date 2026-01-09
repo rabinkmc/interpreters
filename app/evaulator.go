@@ -10,6 +10,39 @@ type Callable interface {
 	Call(e *Evaluator, arguments []any) any
 }
 
+type LoxInstance struct {
+	class *LoxClass
+}
+
+func NewLoxInstance(class *LoxClass) *LoxInstance {
+	return &LoxInstance{
+		class: class,
+	}
+}
+
+func (i *LoxInstance) String() string {
+	return i.class.name + " instance"
+}
+
+type LoxClass struct {
+	name string
+}
+
+func (class *LoxClass) Arity() int {
+	return 0
+}
+
+func (class *LoxClass) Call(e *Evaluator, arguments []any) any {
+	return NewLoxInstance(class)
+}
+
+func NewLoxClass(name string) *LoxClass {
+	return &LoxClass{name: name}
+}
+func (c *LoxClass) String() string {
+	return c.name
+}
+
 type Environment struct {
 	values    map[string]any
 	enclosing *Environment
