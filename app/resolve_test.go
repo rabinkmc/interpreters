@@ -119,7 +119,7 @@ func TestR6(t *testing.T) {
 fun foo(a) {
   var a = "hello";
 }
-foo("rabin")
+foo("retest")
 `
 	handleEvaluate(source)
 }
