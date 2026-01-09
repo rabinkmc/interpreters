@@ -5,14 +5,23 @@ import (
 	"os"
 )
 
+type FunctionType int
+
+const (
+	NONE_FUNCTION FunctionType = iota
+	IS_FUNCTION
+)
+
 type Resolver struct {
-	evaluator *Evaluator
-	scopes    []map[string]bool
+	evaluator        *Evaluator
+	scopes           []map[string]bool
+	current_function FunctionType
 }
 
 func NewResolver(evaluator *Evaluator) *Resolver {
 	return &Resolver{
-		evaluator: evaluator,
+		evaluator:        evaluator,
+		current_function: NONE_FUNCTION,
 	}
 }
 
@@ -159,10 +168,12 @@ func (r *Resolver) visitCallExpr(expr *CallExpr) (result any) {
 func (r *Resolver) visitFuncStmt(stmt *FuncStmt) {
 	r.Declare(stmt.name)
 	r.Define(stmt.name)
-	r.ResolveFunction(stmt)
+	r.ResolveFunction(stmt, IS_FUNCTION)
 }
 
-func (r *Resolver) ResolveFunction(function *FuncStmt) {
+func (r *Resolver) ResolveFunction(function *FuncStmt, function_type FunctionType) {
+	enclosing_function := r.current_function
+	r.current_function = function_type
 	r.BeginScope()
 	for _, param := range function.parameters {
 		r.Declare(param)
@@ -176,9 +187,14 @@ func (r *Resolver) ResolveFunction(function *FuncStmt) {
 		stmt.accept(r)
 	}
 	r.EndScope()
+	r.current_function = enclosing_function
 }
 
 func (r *Resolver) visitReturnStmt(stmt *ReturnStmt) {
+	if r.current_function == NONE_FUNCTION {
+		fmt.Fprintf(os.Stderr, "Err: Can't return from top-level code.\n")
+		os.Exit(65)
+	}
 	if stmt.expr != nil {
 		stmt.expr.accept(r)
 	}

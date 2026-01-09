@@ -116,10 +116,9 @@ outer();
 
 func TestR6(t *testing.T) {
 	source := `
-fun foo(a) {
-  var a = "hello";
+if (true) {
+	return "true";
 }
-foo("retest")
 `
 	handleEvaluate(source)
 }
