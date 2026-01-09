@@ -15,15 +15,38 @@ type ParseError struct {
 	ch      string
 	Message string
 }
+
+type LoxInstance struct {
+	class *LoxClass
+}
+
+func NewLoxInstance(class *LoxClass) *LoxInstance {
+	return &LoxInstance{
+		class: class,
+	}
+}
+
+func (i *LoxInstance) String() string {
+	return i.class.name + " instance"
+}
+
 type LoxClass struct {
 	name string
+}
+
+func (class *LoxClass) Arity() int {
+	return 0
+}
+
+func (class *LoxClass) Call() any {
+	return NewLoxInstance(class)
 }
 
 func NewLoxClass(name string) *LoxClass {
 	return &LoxClass{name: name}
 }
-func (l *LoxClass) String() string {
-	return l.name
+func (c *LoxClass) String() string {
+	return c.name
 }
 
 func (e *ParseError) Error() string {
