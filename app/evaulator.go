@@ -62,11 +62,20 @@ func (class *LoxClass) FindMethod(name string) *LoxFunction {
 }
 
 func (class *LoxClass) Arity() int {
-	return 0
+	initializer := class.FindMethod("init")
+	if initializer == nil {
+		return 0
+	}
+	return initializer.Arity()
 }
 
 func (class *LoxClass) Call(e *Evaluator, arguments []any) any {
-	return NewLoxInstance(class)
+	instance := NewLoxInstance(class)
+	initializer := class.FindMethod("init")
+	if initializer != nil {
+		initializer.Bind(instance).Call(e, arguments)
+	}
+	return instance
 }
 
 func NewLoxClass(name string, methods map[string]*LoxFunction) *LoxClass {
@@ -100,8 +109,9 @@ func (e *Environment) ancestor(distance int) *Environment {
 }
 
 type LoxFunction struct {
-	declaration *FuncStmt
-	closure     *Environment
+	is_initializer bool
+	declaration    *FuncStmt
+	closure        *Environment
 }
 
 func (f *LoxFunction) Arity() int {
@@ -132,6 +142,9 @@ func (f *LoxFunction) Call(e *Evaluator, arguments []any) (result any) {
 	for _, stmt := range block.stmts {
 		stmt.accept(e)
 	}
+	if f.is_initializer {
+		return f.closure.values["this"]
+	}
 	return nil
 }
 
@@ -143,8 +156,9 @@ func (f *LoxFunction) Bind(self *LoxInstance) *LoxFunction {
 
 func NewLoxFunction(f *FuncStmt, closure *Environment) *LoxFunction {
 	return &LoxFunction{
-		declaration: f,
-		closure:     closure,
+		declaration:    f,
+		closure:        closure,
+		is_initializer: f.name.lexeme == "init",
 	}
 }
 
