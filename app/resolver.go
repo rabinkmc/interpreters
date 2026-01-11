@@ -219,12 +219,12 @@ func (r *Resolver) visitThisExpr(expr *ThisExpr) any {
 
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.Declare(stmt.name)
+	r.Define(stmt.name)
 	r.BeginScope()
 	r.scopes[len(r.scopes)-1]["this"] = true
 	for _, method := range stmt.methods {
 		declaration := METHOD_FUNCTION
 		r.ResolveFunction(method, declaration)
 	}
-	r.Define(stmt.name)
 	r.EndScope()
 }
