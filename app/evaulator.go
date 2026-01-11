@@ -529,13 +529,42 @@ func (e *Evaluator) visitClassStmt(stmt *ClassStmt) {
 			os.Exit(70)
 		}
 	}
+	if stmt.superclass != nil {
+		e.env = NewEnvironment(e.env)
+		e.env.values["super"] = superclass
+	}
 	methods := make(map[string]*LoxFunction)
 	for _, method := range stmt.methods {
 		function := NewLoxFunction(method, e.env)
 		methods[method.name.lexeme] = function
 	}
 	klass := NewLoxClass(stmt.name.lexeme, methods, superclass)
+	if superclass != nil {
+		e.env = e.env.enclosing
+	}
 	e.env.values[stmt.name.lexeme] = klass
+}
+
+func (e *Evaluator) visitSuperExpr(expr *SuperExpr) any {
+	distance := e.locals[expr]
+	superclass, ok := e.env.getAt(distance, "super").(*LoxClass)
+	if !ok {
+		panic("Should be a class")
+	}
+	object, exists := e.env.getAt(distance-1, "this").(*LoxInstance)
+	if !exists {
+		panic("Should be a class instance")
+	}
+	method := superclass.FindMethod(expr.method.lexeme)
+	if method == nil {
+		fmt.Fprintf(
+			os.Stderr,
+			"Undefined property '%s'.\n",
+			expr.method.lexeme,
+		)
+		os.Exit(70)
+	}
+	return method.Bind(object)
 }
 
 func (e *Evaluator) Resolve(expr Expr, depth int) {

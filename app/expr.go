@@ -77,6 +77,15 @@ func (expr *ThisExpr) accept(visitor Visitor) any {
 	return visitor.visitThisExpr(expr)
 }
 
+type SuperExpr struct {
+	keyword Token
+	method  Token
+}
+
+func (expr *SuperExpr) accept(visitor Visitor) any {
+	return visitor.visitSuperExpr(expr)
+}
+
 type AssignExpr struct {
 	name  Token
 	value Expr
@@ -198,6 +207,7 @@ type Visitor interface {
 	visitGetExpr(*GetExpr) any
 	visitSetExpr(*SetExpr) any
 	visitThisExpr(*ThisExpr) any
+	visitSuperExpr(*SuperExpr) any
 	visitPrintStmt(*PrintStmt)
 	visitClassStmt(*ClassStmt)
 	visitFuncStmt(*FuncStmt)

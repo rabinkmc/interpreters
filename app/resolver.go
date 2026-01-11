@@ -18,6 +18,7 @@ const (
 const (
 	NONE_CLASS ClassType = iota
 	IS_CLASS
+	SUBCLASS
 )
 
 type Resolver struct {
@@ -234,6 +235,20 @@ func (r *Resolver) visitThisExpr(expr *ThisExpr) any {
 	return nil
 }
 
+func (r *Resolver) visitSuperExpr(expr *SuperExpr) any {
+	if r.current_class == NONE_CLASS {
+		fmt.Fprintln(os.Stderr, "Can't use 'super' outside of a class.")
+		os.Exit(65)
+	}
+
+	if r.current_class != SUBCLASS {
+		fmt.Fprintln(os.Stderr, "Can't use 'super' in a class with no superclass.")
+		os.Exit(65)
+	}
+	r.resolveLocal(expr, expr.keyword)
+	return nil
+}
+
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	enclosing_class := r.current_class
 	r.current_class = IS_CLASS
@@ -244,6 +259,9 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 		os.Exit(65)
 	}
 	if stmt.superclass != nil {
+		r.current_class = SUBCLASS
+		r.BeginScope()
+		r.scopes[len(r.scopes)-1]["super"] = true
 		stmt.superclass.accept(r)
 	}
 	r.BeginScope()
@@ -256,5 +274,8 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 		r.ResolveFunction(method, declaration)
 	}
 	r.EndScope()
+	if stmt.superclass != nil {
+		r.EndScope()
+	}
 	r.current_class = enclosing_class
 }

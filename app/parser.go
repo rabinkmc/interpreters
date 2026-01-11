@@ -283,6 +283,19 @@ func (p *Parser) Primary() (Expr, error) {
 	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
 		return &LiteralExpr{p.Previous()}, nil
 	}
+	if p.Match(SUPER) {
+		keyword := p.Previous()
+		err := p.Consume(DOT, "Expect '.' after 'super'.")
+		if err != nil {
+			return nil, err
+		}
+		err = p.Consume(IDENTIFIER, "Expect superclass method name.")
+		if err != nil {
+			return nil, err
+		}
+		method := p.Previous()
+		return &SuperExpr{keyword: keyword, method: method}, nil
+	}
 	if p.Match(THIS) {
 		return &ThisExpr{p.Previous()}, nil
 	}

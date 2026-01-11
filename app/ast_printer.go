@@ -79,6 +79,10 @@ func (p *AstPrinter) visitThisExpr(expr *ThisExpr) any {
 	return "This expr"
 }
 
+func (p *AstPrinter) visitSuperExpr(expr *SuperExpr) any {
+	return "Super Expr"
+}
+
 func (p *AstPrinter) visitPrintStmt(stmt *PrintStmt) {
 	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)
