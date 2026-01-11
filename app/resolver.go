@@ -226,4 +226,5 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 		r.ResolveFunction(method, declaration)
 	}
 	r.Define(stmt.name)
+	r.EndScope()
 }
