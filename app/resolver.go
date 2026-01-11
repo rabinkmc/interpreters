@@ -12,6 +12,7 @@ const (
 	NONE_FUNCTION FunctionType = iota
 	IS_FUNCTION
 	METHOD_FUNCTION
+	INITIALIZER_FUNCTION
 )
 
 const (
@@ -205,6 +206,10 @@ func (r *Resolver) visitReturnStmt(stmt *ReturnStmt) {
 		os.Exit(65)
 	}
 	if stmt.expr != nil {
+		if r.current_function == INITIALIZER_FUNCTION {
+			fmt.Fprintf(os.Stderr, "Err: Can't return a value from an initializer.\n")
+			os.Exit(65)
+		}
 		stmt.expr.accept(r)
 	}
 }
@@ -238,6 +243,9 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.scopes[len(r.scopes)-1]["this"] = true
 	for _, method := range stmt.methods {
 		declaration := METHOD_FUNCTION
+		if method.name.lexeme == "init" {
+			declaration = INITIALIZER_FUNCTION
+		}
 		r.ResolveFunction(method, declaration)
 	}
 	r.EndScope()
