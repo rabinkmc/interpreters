@@ -61,6 +61,9 @@ func (class *LoxClass) FindMethod(name string) *LoxFunction {
 	if method, exists := class.methods[name]; exists {
 		return method
 	}
+	if class.superclass == nil {
+		return nil
+	}
 	if method, exists := class.superclass.methods[name]; exists {
 		return method
 	}
