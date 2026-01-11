@@ -465,7 +465,7 @@ func (e *Evaluator) visitCallExpr(expr *CallExpr) (result any) {
 	callee := expr.callee.accept(e)
 	fn, ok := callee.(Callable)
 	if !ok {
-		fmt.Fprintf(os.Stderr, "Can only call functions\n")
+		fmt.Fprintf(os.Stderr, "Can only call functions and classes\n")
 		os.Exit(70)
 	}
 	if len(expr.arguments) != fn.Arity() {

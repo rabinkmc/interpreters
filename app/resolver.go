@@ -6,6 +6,7 @@ import (
 )
 
 type FunctionType int
+type ClassType int
 
 const (
 	NONE_FUNCTION FunctionType = iota
@@ -13,16 +14,23 @@ const (
 	METHOD_FUNCTION
 )
 
+const (
+	NONE_CLASS ClassType = iota
+	IS_CLASS
+)
+
 type Resolver struct {
 	evaluator        *Evaluator
 	scopes           []map[string]bool
 	current_function FunctionType
+	current_class    ClassType
 }
 
 func NewResolver(evaluator *Evaluator) *Resolver {
 	return &Resolver{
 		evaluator:        evaluator,
 		current_function: NONE_FUNCTION,
+		current_class:    NONE_CLASS,
 	}
 }
 
@@ -213,11 +221,17 @@ func (r *Resolver) visitSetExpr(expr *SetExpr) any {
 }
 
 func (r *Resolver) visitThisExpr(expr *ThisExpr) any {
+	if r.current_class == NONE_CLASS {
+		fmt.Fprintf(os.Stderr, "Can't use 'this' outside of a class.\n")
+		os.Exit(65)
+	}
 	r.resolveLocal(expr, expr.keyword)
 	return nil
 }
 
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
+	enclosing_class := r.current_class
+	r.current_class = IS_CLASS
 	r.Declare(stmt.name)
 	r.Define(stmt.name)
 	r.BeginScope()
@@ -227,4 +241,5 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 		r.ResolveFunction(method, declaration)
 	}
 	r.EndScope()
+	r.current_class = enclosing_class
 }
