@@ -28,6 +28,8 @@ func (self *LoxInstance) get(name Token) any {
 	if method != nil {
 		return method.Bind(self)
 	}
+	if self.class.superclass != nil {
+	}
 	return &SematicError{
 		Line:    name.line,
 		Message: "Undefined property '" + name.lexeme + "'.",
@@ -57,6 +59,9 @@ type LoxClass struct {
 
 func (class *LoxClass) FindMethod(name string) *LoxFunction {
 	if method, exists := class.methods[name]; exists {
+		return method
+	}
+	if method, exists := class.superclass.methods[name]; exists {
 		return method
 	}
 	return nil
