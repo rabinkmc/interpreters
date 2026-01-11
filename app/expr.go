@@ -69,6 +69,14 @@ func (expr *VariableExpr) accept(visitor Visitor) any {
 	return visitor.visitVariableExpr(expr)
 }
 
+type ThisExpr struct {
+	keyword Token
+}
+
+func (expr *ThisExpr) accept(visitor Visitor) any {
+	return visitor.visitThisExpr(expr)
+}
+
 type AssignExpr struct {
 	name  Token
 	value Expr
@@ -188,6 +196,7 @@ type Visitor interface {
 	visitCallExpr(*CallExpr) any
 	visitGetExpr(*GetExpr) any
 	visitSetExpr(*SetExpr) any
+	visitThisExpr(*ThisExpr) any
 	visitPrintStmt(*PrintStmt)
 	visitClassStmt(*ClassStmt)
 	visitFuncStmt(*FuncStmt)

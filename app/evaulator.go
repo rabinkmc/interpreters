@@ -26,7 +26,7 @@ func (self *LoxInstance) get(name Token) any {
 	}
 	method := self.class.FindMethod(name.lexeme)
 	if method != nil {
-		return method
+		return method.Bind(self)
 	}
 	return &SematicError{
 		Line:    name.line,
@@ -133,6 +133,12 @@ func (f *LoxFunction) Call(e *Evaluator, arguments []any) (result any) {
 		stmt.accept(e)
 	}
 	return nil
+}
+
+func (f *LoxFunction) Bind(self *LoxInstance) *LoxFunction {
+	environment := NewEnvironment(f.closure)
+	environment.values["this"] = self
+	return NewLoxFunction(f.declaration, environment)
 }
 
 func NewLoxFunction(f *FuncStmt, closure *Environment) *LoxFunction {
@@ -367,6 +373,10 @@ func (e *Evaluator) visitSetExpr(expr *SetExpr) any {
 		Line:    expr.name.line,
 		Message: "Only instances have fields",
 	}
+}
+
+func (e *Evaluator) visitThisExpr(expr *ThisExpr) any {
+	return e.LookupVariable(expr.keyword, expr)
 }
 
 func (e *Evaluator) visitExpressionStmt(stmt *ExpressionStmt) {

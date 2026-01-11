@@ -283,6 +283,9 @@ func (p *Parser) Primary() (Expr, error) {
 	if p.Match(FALSE, TRUE, NIL, NUMBER, STRING) {
 		return &LiteralExpr{p.Previous()}, nil
 	}
+	if p.Match(THIS) {
+		return &ThisExpr{p.Previous()}, nil
+	}
 	if p.Match(IDENTIFIER) {
 		return &VariableExpr{p.Previous()}, nil
 	}

@@ -75,6 +75,10 @@ func (p *AstPrinter) visitSetExpr(expr *SetExpr) any {
 	return "Set expr"
 }
 
+func (p *AstPrinter) visitThisExpr(expr *ThisExpr) any {
+	return "This expr"
+}
+
 func (p *AstPrinter) visitPrintStmt(stmt *PrintStmt) {
 	value := "(print " + stmt.expr.accept(p).(string) + ")"
 	fmt.Println(value)

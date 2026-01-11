@@ -212,8 +212,15 @@ func (r *Resolver) visitSetExpr(expr *SetExpr) any {
 	return nil
 }
 
+func (r *Resolver) visitThisExpr(expr *ThisExpr) any {
+	r.resolveLocal(expr, expr.keyword)
+	return nil
+}
+
 func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.Declare(stmt.name)
+	r.BeginScope()
+	r.scopes[len(r.scopes)-1]["this"] = true
 	for _, method := range stmt.methods {
 		declaration := METHOD_FUNCTION
 		r.ResolveFunction(method, declaration)
