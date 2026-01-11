@@ -472,6 +472,14 @@ func (p *Parser) ClassStatement() (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
+	var superclass *VariableExpr = nil
+	if p.Match(LESS) {
+		err = p.Consume(IDENTIFIER, "Expect superclass name")
+		if err != nil {
+			return nil, err
+		}
+		superclass = &VariableExpr{p.Previous()}
+	}
 	err = p.Consume(LEFT_BRACE, "Expect '{' before class body.")
 	if err != nil {
 		return nil, err
@@ -493,8 +501,9 @@ func (p *Parser) ClassStatement() (Stmt, error) {
 		return nil, err
 	}
 	return &ClassStmt{
-		name:    name,
-		methods: methods,
+		name:       name,
+		methods:    methods,
+		superclass: superclass,
 	}, nil
 
 }

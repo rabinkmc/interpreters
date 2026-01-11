@@ -177,8 +177,9 @@ func (p *ReturnStmt) accept(visitor Visitor) {
 }
 
 type ClassStmt struct {
-	name    Token
-	methods []*FuncStmt
+	name       Token
+	methods    []*FuncStmt
+	superclass *VariableExpr
 }
 
 func (p *ClassStmt) accept(visitor Visitor) {

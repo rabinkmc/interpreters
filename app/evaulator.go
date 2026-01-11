@@ -50,8 +50,9 @@ func (i *LoxInstance) String() string {
 }
 
 type LoxClass struct {
-	name    string
-	methods map[string]*LoxFunction
+	name       string
+	methods    map[string]*LoxFunction
+	superclass *LoxClass
 }
 
 func (class *LoxClass) FindMethod(name string) *LoxFunction {
@@ -78,8 +79,16 @@ func (class *LoxClass) Call(e *Evaluator, arguments []any) any {
 	return instance
 }
 
-func NewLoxClass(name string, methods map[string]*LoxFunction) *LoxClass {
-	return &LoxClass{name: name, methods: methods}
+func NewLoxClass(
+	name string,
+	methods map[string]*LoxFunction,
+	superclass *LoxClass,
+) *LoxClass {
+	return &LoxClass{
+		name:       name,
+		methods:    methods,
+		superclass: superclass,
+	}
 }
 func (c *LoxClass) String() string {
 	return c.name
@@ -507,12 +516,20 @@ func (e *Evaluator) visitReturnStmt(stmt *ReturnStmt) {
 }
 
 func (e *Evaluator) visitClassStmt(stmt *ClassStmt) {
+	var superclass *LoxClass = nil
+	var ok bool
+	if stmt.superclass != nil {
+		if superclass, ok = stmt.superclass.accept(e).(*LoxClass); !ok {
+			fmt.Fprintf(os.Stderr, "Superclass must be a class.\n")
+			os.Exit(70)
+		}
+	}
 	methods := make(map[string]*LoxFunction)
 	for _, method := range stmt.methods {
 		function := NewLoxFunction(method, e.env)
 		methods[method.name.lexeme] = function
 	}
-	klass := NewLoxClass(stmt.name.lexeme, methods)
+	klass := NewLoxClass(stmt.name.lexeme, methods, superclass)
 	e.env.values[stmt.name.lexeme] = klass
 }
 

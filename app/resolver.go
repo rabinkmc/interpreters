@@ -239,6 +239,13 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	r.current_class = IS_CLASS
 	r.Declare(stmt.name)
 	r.Define(stmt.name)
+	if stmt.superclass != nil && stmt.name.lexeme == stmt.superclass.name.lexeme {
+		fmt.Fprintf(os.Stderr, "A class can't inherit from itself.")
+		os.Exit(65)
+	}
+	if stmt.superclass != nil {
+		stmt.superclass.accept(r)
+	}
 	r.BeginScope()
 	r.scopes[len(r.scopes)-1]["this"] = true
 	for _, method := range stmt.methods {
