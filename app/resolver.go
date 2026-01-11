@@ -260,9 +260,9 @@ func (r *Resolver) visitClassStmt(stmt *ClassStmt) {
 	}
 	if stmt.superclass != nil {
 		r.current_class = SUBCLASS
+		stmt.superclass.accept(r)
 		r.BeginScope()
 		r.scopes[len(r.scopes)-1]["super"] = true
-		stmt.superclass.accept(r)
 	}
 	r.BeginScope()
 	r.scopes[len(r.scopes)-1]["this"] = true

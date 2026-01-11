@@ -28,8 +28,6 @@ func (self *LoxInstance) get(name Token) any {
 	if method != nil {
 		return method.Bind(self)
 	}
-	if self.class.superclass != nil {
-	}
 	return &SematicError{
 		Line:    name.line,
 		Message: "Undefined property '" + name.lexeme + "'.",
@@ -539,7 +537,7 @@ func (e *Evaluator) visitClassStmt(stmt *ClassStmt) {
 		methods[method.name.lexeme] = function
 	}
 	klass := NewLoxClass(stmt.name.lexeme, methods, superclass)
-	if superclass != nil {
+	if stmt.superclass != nil {
 		e.env = e.env.enclosing
 	}
 	e.env.values[stmt.name.lexeme] = klass
