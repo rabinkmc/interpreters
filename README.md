@@ -1,50 +1,39 @@
-[![progress-banner](https://backend.codecrafters.io/progress/interpreter/2ef7b32b-fea6-4fb0-b512-8509e0fde0c4)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+## Why
 
-This is a starting point for Go solutions to the
-["Build your own Interpreter" Challenge](https://app.codecrafters.io/courses/interpreter/overview).
+The main aim of this project is to have a better grasp of Parsings, Scanning,
+Building and Evaluating Abstract Syntax Tree. Besides that, it is a fun
+challenge to improve your programming ability. To build a programming language
+itself, you would need to understand trees, recursion, arrays and hashmaps.
+Also, you would have to design the lexical scope and environment itself. So, a
+simple variable assignment and understanding how it works behind the scene is
+interesting. To put it shortly, writing a little scripting language is a great
+little exercise. 
 
-This challenge follows the book
-[Crafting Interpreters](https://craftinginterpreters.com/) by Robert Nystrom.
+Also, I am not writing a language from a scratch or without a reference. I am
+following, [Crafting Interpreters](https://craftinginterpreters.com/). It's a
+great easy introduction to compilers and there is detailed code reference for
+you to build your own programming lanuage. Robert Nystorm uses Java, but I have
+just written the same code in Golang. In some cases, there isn't exactly a one
+to one translation but it is very close. Also, this project was completed as a
+part of Codecrafters challenge.
 
-In this challenge you'll build an interpreter for
-[Lox](https://craftinginterpreters.com/the-lox-language.html), a simple
-scripting language. Along the way, you'll learn about tokenization, ASTs,
-tree-walk interpreters and more.
-
-Before starting this challenge, make sure you've read the "Welcome" part of the
-book that contains these chapters:
-
-- [Introduction](https://craftinginterpreters.com/introduction.html) (chapter 1)
-- [A Map of the Territory](https://craftinginterpreters.com/a-map-of-the-territory.html)
-  (chapter 2)
-- [The Lox Language](https://craftinginterpreters.com/the-lox-language.html)
-  (chapter 3)
-
-These chapters don't involve writing code, so they won't be covered in this
-challenge. This challenge will start from chapter 4,
-[Scanning](https://craftinginterpreters.com/scanning.html).
-
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
-
-# Passing the first stage
-
-The entry point for your program is in `app/main.go`. Study and uncomment the
-relevant code, and push your changes to pass the first stage:
-
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+Example program: Fibonacci Sequence
 ```
+fun fib(n){
+ if (n < 2) {
+    return n;
+ }
+ return fib(n-1) + fib(n-2);
+}
 
-Time to move on to the next stage!
+var total = 0;
+for (var i = 0 ; i < 10; i = i + 1) {
+    var curr = fib(i);
+    total = total + curr;
+    print "curr";
+    print curr;
+    print "total";
+    print total;
+}
 
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `go (1.25)` installed locally
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.go`.
-3. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+```
